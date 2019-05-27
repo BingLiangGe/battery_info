@@ -1,9 +1,6 @@
 package com.gizwits.lease.battery_log.dto;
 
-import com.sun.istack.internal.Nullable;
 import lombok.Data;
-
-import java.util.Date;
 
 /**
  *
