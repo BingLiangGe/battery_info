@@ -69,9 +69,20 @@ public class Batterylog extends BaseController {
         BatteryInfodto infodto = requestObject.getData();
 
         infodto.setLogid(logid);
-
-        batteryInfoDao.insertInfo(1,infodto);
-
+        try {
+            Integer tid = getTid();
+            batteryInfoDao.insertInfo(tid, infodto);
+        } catch (Exception ex) {
+            logger.error("插入错误：" + ex.getMessage());
+        }
         return success();
+    }
+
+    private Integer getTid() {
+        Calendar c = Calendar.getInstance();
+        Integer day = c.get(Calendar.DAY_OF_MONTH);    //获取当前天数
+        double num = (double)day/2;
+        double tid = Math.ceil(num);
+        return (int)tid;
     }
 }
