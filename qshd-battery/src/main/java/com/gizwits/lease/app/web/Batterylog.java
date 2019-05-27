@@ -20,6 +20,7 @@ import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
@@ -58,14 +59,13 @@ public class Batterylog extends BaseController {
     @RequestMapping(value = "/savelog",method = RequestMethod.POST)
     public @ResponseBody
     ResponseObject<BatteryInfodto> savelog(@RequestBody @Valid RequestObject<BatteryInfodto> requestObject ){
-        long logid  = redisService.getLogID();
-        if(logid==0){
+        long logid = redisService.getLogID();
+        if (logid == 0) {
             logid = LeaseUtil.generateLogID(1);
-            redisService.cacheLogID(String.valueOf(logid));
-        }else {
-            logid = logid+1;
-            redisService.cacheLogID(String.valueOf(logid));
+        } else {
+            logid = logid + 1;
         }
+        redisService.cacheLogID(String.valueOf(logid));
         BatteryInfodto infodto = requestObject.getData();
 
         infodto.setLogid(logid);
@@ -77,7 +77,29 @@ public class Batterylog extends BaseController {
         }
         return success();
     }
-
+    @ApiOperation(value = "插入告警的日志", notes = "插入告警的日志",consumes = "application/json")
+    @RequestMapping(value = "/saveWarninglog",method = RequestMethod.POST)
+    public @ResponseBody
+    ResponseObject<BatteryInfodto> saveWarninglog(@RequestBody @Valid RequestObject<BatteryInfodto> requestObject ){
+        long logid = redisService.getLogID();
+        if (logid == 0) {
+            logid = LeaseUtil.generateLogID(1);
+        } else {
+            logid = logid + 1;
+        }
+        redisService.cacheLogID(String.valueOf(logid));
+        BatteryInfodto infodto = requestObject.getData();
+        infodto.setWarning(1);
+        infodto.setLogid(logid);
+        try {
+            Integer tid = getTid();
+            logger.warn("插入告警日志：{}",infodto.getLogid());
+            batteryInfoService.saveBatteryinfo(tid,infodto);
+        } catch (Exception ex) {
+            logger.error("插入错误：" + ex.getMessage());
+        }
+        return success();
+    }
     private Integer getTid() {
         Calendar c = Calendar.getInstance();
         Integer day = c.get(Calendar.DAY_OF_MONTH);    //获取当前天数
@@ -85,4 +107,5 @@ public class Batterylog extends BaseController {
         double tid = Math.ceil(num);
         return (int)tid;
     }
+
 }
