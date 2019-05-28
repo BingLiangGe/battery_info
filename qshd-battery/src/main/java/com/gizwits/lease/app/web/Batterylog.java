@@ -98,14 +98,8 @@ public class Batterylog extends BaseController {
     }
     @Async(value = "threadPoolTaskExecutor")
     public long getLogID() {
-        long logid = redisService.getLogID();
-        count.compareAndSet(1000,0);
-        logger.warn("getand:" + count.get()+" thrad:"+Thread.currentThread().getId());
-        if (logid == 0) {
-            logid = LeaseUtil.generateLogID(1) + count.incrementAndGet();
-        }else{
-            logid = logid + count.incrementAndGet();
-        }
+        long logid = LeaseUtil.generateLogID(1) ;
+        logger.warn("logid:" + logid+" thrad:"+Thread.currentThread().getId());
         redisService.cacheLogID(String.valueOf(logid));
         return logid;
     }
