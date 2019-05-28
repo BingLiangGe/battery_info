@@ -17,6 +17,7 @@ import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
@@ -64,7 +65,7 @@ public class Batterylog extends BaseController {
         infodto.setLogid(logid);
         try {
             Integer tid = getTid();
-            batteryInfoDao.insertInfo(tid, infodto);
+            batteryInfoService.saveBatteryinfo(tid,infodto);
         } catch (Exception ex) {
             logger.error("插入错误：" + ex.getMessage());
         }
@@ -95,19 +96,15 @@ public class Batterylog extends BaseController {
         double tid = Math.ceil(num);
         return (int)tid;
     }
-
-    private long getLogID() {
+    @Async(value = "threadPoolTaskExecutor")
+    public long getLogID() {
         long logid = redisService.getLogID();
-        logger.warn("getand:" + count.get());
+        count.compareAndSet(1000,0);
+        logger.warn("getand:" + count.get()+" thrad:"+Thread.currentThread().getId());
         if (logid == 0) {
             logid = LeaseUtil.generateLogID(1) + count.incrementAndGet();
         }else{
-            if (count.get() > 999) {
-                count.set(0);
-                logid = LeaseUtil.generateLogID(1);
-            }else {
-                logid = logid + count.incrementAndGet();
-            }
+            logid = logid + count.incrementAndGet();
         }
         redisService.cacheLogID(String.valueOf(logid));
         return logid;

@@ -5,6 +5,7 @@ import com.gizwits.lease.battery_log.entity.BatteryInfo;
 import com.gizwits.lease.battery_log.dao.BatteryInfoDao;
 import com.gizwits.lease.battery_log.service.BatteryInfoService;
 import com.baomidou.mybatisplus.service.impl.ServiceImpl;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -17,12 +18,13 @@ import org.springframework.stereotype.Service;
  * @author fuzball
  * @since 2019-05-27
  */
+@Slf4j
 @Service
 public class BatteryInfoServiceImpl extends ServiceImpl<BatteryInfoDao, BatteryInfo> implements BatteryInfoService {
     @Autowired
     private BatteryInfoDao batteryInfoDao;
 
-    @Async
+    @Async(value = "threadPoolTaskExecutor")
     @Override
     public void saveBatteryinfo(Integer tid, BatteryInfodto infodto) {
             batteryInfoDao.insertInfo(tid, infodto);
