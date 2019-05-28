@@ -99,13 +99,14 @@ public class Batterylog extends BaseController {
     private long getLogID() {
         long logid = redisService.getLogID();
         logger.warn("getand:" + count.get());
-        if (count.get() > 1000) {
-            count.set(0);
-        }
         if (logid == 0) {
-            logid = LeaseUtil.generateLogID(1) + count.getAndIncrement();
-        } else {
-            logid = logid + count.getAndIncrement();
+            logid = LeaseUtil.generateLogID(1) + count.incrementAndGet();
+        }
+        if (count.get() > 999) {
+            count.set(0);
+            logid = LeaseUtil.generateLogID(1);
+        }else {
+            logid = logid + count.incrementAndGet();
         }
         redisService.cacheLogID(String.valueOf(logid));
         return logid;
