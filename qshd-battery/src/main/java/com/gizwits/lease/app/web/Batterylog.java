@@ -22,6 +22,8 @@ import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
 import javax.validation.Valid;
 import java.util.Calendar;
+import java.util.concurrent.atomic.AtomicInteger;
+
 import  com.gizwits.lease.battery_log.dto.BatteryNameDto;
 
 /**
@@ -40,6 +42,7 @@ import  com.gizwits.lease.battery_log.dto.BatteryNameDto;
 @Api(description = "微信app 请求接口")
 public class Batterylog extends BaseController {
     Logger logger = LoggerFactory.getLogger(Batterylog.class);
+    private final AtomicInteger count = new AtomicInteger(0);
     @Autowired
     private RedisService redisService;
     @Autowired
@@ -55,13 +58,7 @@ public class Batterylog extends BaseController {
     @RequestMapping(value = "/savelog",method = RequestMethod.POST)
     public @ResponseBody
     ResponseObject<BatteryInfodto> savelog(@RequestBody @Valid String requestObject ){
-        long logid = redisService.getLogID();
-        if (logid == 0) {
-            logid = LeaseUtil.generateLogID(1);
-        } else {
-            logid = logid + 1;
-        }
-        redisService.cacheLogID(String.valueOf(logid));
+        long logid = getLogID();
         BatteryInfodto infodto = JSONObject.parseObject(requestObject,BatteryInfodto.class);
         infodto.setWarning(0);
         infodto.setLogid(logid);
@@ -77,13 +74,8 @@ public class Batterylog extends BaseController {
     @RequestMapping(value = "/saveWarninglog",method = RequestMethod.POST)
     public @ResponseBody
     ResponseObject<BatteryInfodto> saveWarninglog(@RequestBody @Valid String requestObject ){
-        long logid = redisService.getLogID();
-        if (logid == 0) {
-            logid = LeaseUtil.generateLogID(1);
-        } else {
-            logid = logid + 1;
-        }
-        redisService.cacheLogID(String.valueOf(logid));
+        long logid = getLogID();
+
         BatteryInfodto infodto = JSONObject.parseObject(requestObject,BatteryInfodto.class);
         infodto.setWarning(1);
         infodto.setLogid(logid);
@@ -104,4 +96,18 @@ public class Batterylog extends BaseController {
         return (int)tid;
     }
 
+    private long getLogID() {
+        long logid = redisService.getLogID();
+        logger.warn("getand:" + count.get());
+        if (count.get() > 1000) {
+            count.set(0);
+        }
+        if (logid == 0) {
+            logid = LeaseUtil.generateLogID(1) + count.getAndIncrement();
+        } else {
+            logid = logid + count.getAndIncrement();
+        }
+        redisService.cacheLogID(String.valueOf(logid));
+        return logid;
+    }
 }
