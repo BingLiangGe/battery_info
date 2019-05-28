@@ -44,7 +44,7 @@ import  com.gizwits.lease.battery_log.dto.BatteryNameDto;
 public class Batterylog extends BaseController {
     Logger logger = LoggerFactory.getLogger(Batterylog.class);
     private AtomicInteger count = new AtomicInteger(0);
-    private long logid = 0;
+    private static long logid = 0;
     @Autowired
     private RedisService redisService;
     @Autowired
@@ -60,10 +60,10 @@ public class Batterylog extends BaseController {
     @RequestMapping(value = "/savelog",method = RequestMethod.POST)
     public @ResponseBody
     ResponseObject<BatteryInfodto> savelog(@RequestBody @Valid String requestObject ){
-        long logid = getLogID();
+        long logNum = getLogID();
         BatteryInfodto infodto = JSONObject.parseObject(requestObject,BatteryInfodto.class);
         infodto.setWarning(0);
-        infodto.setLogid(logid);
+        infodto.setLogid(logNum);
         try {
             Integer tid = getTid();
             batteryInfoService.saveBatteryinfo(tid,infodto);
@@ -76,11 +76,10 @@ public class Batterylog extends BaseController {
     @RequestMapping(value = "/saveWarninglog",method = RequestMethod.POST)
     public @ResponseBody
     ResponseObject<BatteryInfodto> saveWarninglog(@RequestBody @Valid String requestObject ){
-        long logid = getLogID();
-
+        long logNum = getLogID();
         BatteryInfodto infodto = JSONObject.parseObject(requestObject,BatteryInfodto.class);
         infodto.setWarning(1);
-        infodto.setLogid(logid);
+        infodto.setLogid(logNum);
         try {
             Integer tid = getTid();
             logger.warn("插入告警日志：{}",infodto.getLogid());
@@ -102,8 +101,8 @@ public class Batterylog extends BaseController {
         return originNum++;
     };*/
 
-    public long getLogID() {
-        //long logid = gengerLongNum++;//gengerLongNum(gengerLongNum);//redisService.getLogID();
+     public synchronized long getLogID() {
+        //long logid = redisService.getLogID();
         logger.warn("getand:" + count.get()+" logid:"+logid);
         if (logid == 0) {
             logid = LeaseUtil.generateLogID(1) + count.incrementAndGet();
@@ -115,7 +114,7 @@ public class Batterylog extends BaseController {
                 logid = logid +1;// count.incrementAndGet();
             }
         }
-        redisService.cacheLogID(String.valueOf(logid));
+        //redisService.cacheLogID(String.valueOf(logid));
         return logid;
     }
 }
