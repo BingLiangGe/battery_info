@@ -43,7 +43,8 @@ import  com.gizwits.lease.battery_log.dto.BatteryNameDto;
 @Api(description = "微信app 请求接口")
 public class Batterylog extends BaseController {
     Logger logger = LoggerFactory.getLogger(Batterylog.class);
-    private final AtomicInteger count = new AtomicInteger(0);
+    private AtomicInteger count = new AtomicInteger(0);
+    private long logid = 0;
     @Autowired
     private RedisService redisService;
     @Autowired
@@ -96,10 +97,24 @@ public class Batterylog extends BaseController {
         double tid = Math.ceil(num);
         return (int)tid;
     }
-    @Async(value = "threadPoolTaskExecutor")
+
+    /*public long gengerLongNum(long originNum){
+        return originNum++;
+    };*/
+
     public long getLogID() {
-        long logid = LeaseUtil.generateLogID(1) ;
-        logger.warn("logid:" + logid+" thrad:"+Thread.currentThread().getId());
+        //long logid = gengerLongNum++;//gengerLongNum(gengerLongNum);//redisService.getLogID();
+        logger.warn("getand:" + count.get()+" logid:"+logid);
+        if (logid == 0) {
+            logid = LeaseUtil.generateLogID(1) + count.incrementAndGet();
+        }else{
+            if (count.get() > 999) {
+                count.set(0);
+                logid = LeaseUtil.generateLogID(1);
+            }else {
+                logid = logid +1;// count.incrementAndGet();
+            }
+        }
         redisService.cacheLogID(String.valueOf(logid));
         return logid;
     }
