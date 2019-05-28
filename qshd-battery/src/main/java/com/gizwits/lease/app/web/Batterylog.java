@@ -2,25 +2,21 @@ package com.gizwits.lease.app.web;
 
 import com.alibaba.fastjson.JSONObject;
 import com.gizwits.boot.base.BaseController;
-import com.gizwits.boot.base.RequestObject;
 import com.gizwits.boot.base.ResponseObject;
 import com.gizwits.lease.app.utils.LeaseUtil;
 import com.gizwits.lease.battery_log.dao.BatteryInfoDao;
 import com.gizwits.lease.battery_log.dao.BatteryLogDao;
 import com.gizwits.lease.battery_log.dto.BatteryInfodto;
-import com.gizwits.lease.battery_log.dto.BatteryLogdto;
-import com.gizwits.lease.battery_log.entity.BatteryInfo;
-import com.gizwits.lease.battery_log.entity.BatteryLog;
 import com.gizwits.lease.battery_log.service.BatteryInfoService;
 import com.gizwits.lease.battery_log.service.BatteryLogService;
 import com.gizwits.lease.constant.TradeOrderType;
 import com.gizwits.lease.redis.RedisService;
+
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
@@ -58,7 +54,7 @@ public class Batterylog extends BaseController {
     @ApiOperation(value = "插入日志", notes = "插入日志",consumes = "application/json")
     @RequestMapping(value = "/savelog",method = RequestMethod.POST)
     public @ResponseBody
-    ResponseObject<BatteryInfodto> savelog(@RequestBody @Valid RequestObject<BatteryInfodto> requestObject ){
+    ResponseObject<BatteryInfodto> savelog(@RequestBody @Valid String requestObject ){
         long logid = redisService.getLogID();
         if (logid == 0) {
             logid = LeaseUtil.generateLogID(1);
@@ -66,8 +62,8 @@ public class Batterylog extends BaseController {
             logid = logid + 1;
         }
         redisService.cacheLogID(String.valueOf(logid));
-        BatteryInfodto infodto = requestObject.getData();
-
+        BatteryInfodto infodto = JSONObject.parseObject(requestObject,BatteryInfodto.class);
+        infodto.setWarning(0);
         infodto.setLogid(logid);
         try {
             Integer tid = getTid();
@@ -80,7 +76,7 @@ public class Batterylog extends BaseController {
     @ApiOperation(value = "插入告警的日志", notes = "插入告警的日志",consumes = "application/json")
     @RequestMapping(value = "/saveWarninglog",method = RequestMethod.POST)
     public @ResponseBody
-    ResponseObject<BatteryInfodto> saveWarninglog(@RequestBody @Valid RequestObject<BatteryInfodto> requestObject ){
+    ResponseObject<BatteryInfodto> saveWarninglog(@RequestBody @Valid String requestObject ){
         long logid = redisService.getLogID();
         if (logid == 0) {
             logid = LeaseUtil.generateLogID(1);
@@ -88,7 +84,7 @@ public class Batterylog extends BaseController {
             logid = logid + 1;
         }
         redisService.cacheLogID(String.valueOf(logid));
-        BatteryInfodto infodto = requestObject.getData();
+        BatteryInfodto infodto = JSONObject.parseObject(requestObject,BatteryInfodto.class);
         infodto.setWarning(1);
         infodto.setLogid(logid);
         try {
