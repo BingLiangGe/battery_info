@@ -1,22 +1,13 @@
 package com.gizwits.lease.app.web;
 
 import com.alibaba.fastjson.JSONObject;
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
 import com.gizwits.boot.base.BaseController;
-import com.gizwits.boot.base.Constants;
 import com.gizwits.boot.base.ResponseObject;
 import com.gizwits.lease.app.utils.LeaseUtil;
-import com.gizwits.lease.battery_log.dao.BatteryInfoDao;
-import com.gizwits.lease.battery_log.dao.BatteryLogDao;
-import com.gizwits.lease.battery_log.dto.BatteryInfoMsgdto;
 import com.gizwits.lease.battery_log.dto.BatteryInfodto;
 import com.gizwits.lease.battery_log.dto.BatteryParamsDto;
-import com.gizwits.lease.battery_log.entity.ErrMaps;
 import com.gizwits.lease.battery_log.service.BatteryDetectService;
 import com.gizwits.lease.battery_log.service.BatteryInfoService;
-import com.gizwits.lease.battery_log.service.BatteryLogService;
-import com.gizwits.lease.battery_log.service.ErrMapsService;
-import com.gizwits.lease.constant.TradeOrderType;
 import com.gizwits.lease.redis.RedisService;
 
 import io.swagger.annotations.Api;
@@ -24,15 +15,11 @@ import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
 import javax.validation.Valid;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
 import java.util.Calendar;
-import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
