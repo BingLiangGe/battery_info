@@ -1,0 +1,356 @@
+package com.gizwits.lease.battery_log.service.impl;
+
+import com.gizwits.lease.battery_log.dto.BatteryParamsDto;
+import com.gizwits.lease.battery_log.service.BatteryDetectService;
+import com.gizwits.lease.util.CommonUtil;
+import com.gizwits.lease.util.TransformUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+@Service(value = "BatteryDetectService")
+public class BatteryDetectServiceImpl implements BatteryDetectService {
+
+    private static Logger logger = LoggerFactory.getLogger(BatteryDetectServiceImpl.class);
+
+    //1. 电池进水
+    @Override
+    public boolean check_error_WATERED(BatteryParamsDto batteryParamsDto) {
+
+        //判断标准参考
+        Integer SPEC_ENV_HUMIDITY = 70;       //湿度大于百分比
+        boolean result = false;
+        if (batteryParamsDto.getEnv_humidity() != null) {
+            Integer env_humidity = batteryParamsDto.getEnv_humidity();
+            if (env_humidity > SPEC_ENV_HUMIDITY) {
+                result = true;
+            }
+        }
+        return result;
+    }
+
+    //2. BMS硬件错误
+    @Override
+    public boolean check_error_BMS(BatteryParamsDto batteryParamsDto) {
+
+        boolean result = false;
+        if (batteryParamsDto.getBms_error_status() != null) {
+
+            //CommonUtil.intToHex32(i)
+            String status = batteryParamsDto.getBms_error_status();
+            //logger.info("bms error status:" + status);
+            String s_binary = TransformUtil.hexString2binaryString(CommonUtil.intToHex32(Integer.parseInt(status)));
+
+//            logger.info("标志位:【Byte0-Bit0 保护IC出错】=>:" + s_binary.substring(31, 32));
+//            logger.info("标志位:【Byte0-Bit6 放电MOS损坏】=>:" + s_binary.substring(25, 26));
+//            logger.info("标志位:【Byte0-Bit7 充电MOS损坏】=>:" + s_binary.substring(24, 25));
+//            logger.info("标志位:【Byte3-Bit2 放电保险损坏】=>:" + s_binary.substring(5, 6));
+//            logger.info("标志位:【Byte3-Bit3 充电保险损坏】=>:" + s_binary.substring(4, 5));
+            if (s_binary.substring(31, 32).equals("1")
+                    || s_binary.substring(25, 26).equals("1")
+                    || s_binary.substring(24, 25).equals("1")
+                    || s_binary.substring(5, 6).equals("1")
+                    || s_binary.substring(4, 5).equals("1")) {
+
+                if (s_binary.substring(24, 25).equals("1")) {
+                    logger.info("故障:充电MOS损坏");
+                }
+
+                result = true;
+            }
+        }
+
+        return result;
+    }
+
+    //3-pre:  单独检测是否有充电MOS管错误(给 【check_error_LINE_B:记录排线不良】 提供条件)
+    public boolean check_MOS_Error(BatteryParamsDto batteryParamsDto) {
+
+        boolean result = false;
+        if (batteryParamsDto.getBms_error_status() != null &&
+                !batteryParamsDto.getBms_error_status().equals("0")) {
+
+            String status = batteryParamsDto.getBms_error_status();
+            String s_binary = TransformUtil.hexString2binaryString(CommonUtil.intToHex32(Integer.parseInt(status)));
+
+            if (s_binary != null && s_binary.length() > 25 && s_binary.substring(24, 25).equals("1")) {
+                result = true;
+            }
+        }
+
+        return result;
+    }
+
+    //3. 记录排线不良
+    @Override
+    public boolean check_error_LINE_B(BatteryParamsDto batteryParamsDto) {
+
+        //logger.info("ocv diff:"+getOCVDiff(batteryParamsDto));
+
+        boolean result = false;
+
+        //判断标准
+        Integer SPEC_MAX_CELL_VOLTAGE = 4300;
+
+        //第1种情况
+        if (batteryParamsDto.getBms_error_status() != null
+                && batteryParamsDto.getMax_cell_voltage() != null) {
+
+            boolean mos_fail = check_MOS_Error(batteryParamsDto);
+            //logger.info("!mos_fail:" + !mos_fail);
+            if (!mos_fail && batteryParamsDto.getMax_cell_voltage() >= SPEC_MAX_CELL_VOLTAGE) {
+                result = true;
+            }
+        }
+
+        return result;
+    }
+
+    //3-1.记录排线不良(第2种情况)
+    //曾出现过"电池电芯不良"故障，且故障电芯为第一串或最高串,且"电池电芯不良"故障之后，
+    //故障串电芯电压恢复过正常,则说明此电池实为排线不良，而非"电池电芯不良"
+    //解决方法：这里不方便做处理，通过cron定时任务去处理。
+
+    //4. 在线排线不良
+    @Override
+    public boolean check_error_LINE_A(BatteryParamsDto batteryParamsDto) {
+
+        boolean result = false;
+        Integer SPEC_MARGIN_VALUE = 300;
+
+        List<Integer> cell_voltage_array = getCellVoltageList(batteryParamsDto);
+        //这里首先判断串数是否正确
+        //logger.info("battery params:" + batteryParamsDto);
+
+        if (batteryParamsDto.getChuanshu() != null && batteryParamsDto.getChuanshu() > 0) {
+
+            if (batteryParamsDto.getChuanshu() != cell_voltage_array.size()) {
+                result = true;
+            }
+        }
+
+        //保存原始数据，因为后面要排序
+        //下面这种写法是错误的!!!!!!
+        //List<Integer> cell_voltage_array_temp = cell_voltage_array;
+        //正确的写法是:
+        List<Integer> cell_voltage_array_temp = new ArrayList<>();
+        cell_voltage_array_temp.addAll(0, cell_voltage_array);
+
+        Collections.sort(cell_voltage_array);//默认排序(从小到大)
+
+        //去掉最低值和最高值
+        cell_voltage_array.remove(0);
+        cell_voltage_array.remove(cell_voltage_array.size() - 1);
+
+        if (cell_voltage_array.size() > 0) {
+            int total = 0;
+            int size = 0;
+            for (int i = 0; i < cell_voltage_array.size(); i++) {
+                total += cell_voltage_array.get(i);
+                size++;
+            }
+            Integer average = total / size;
+            //logger.info("电芯平均值:" + average);
+            int error_count = 0;
+            for (int j = 0; j < cell_voltage_array_temp.size(); j++) {
+
+                if ((j + 1) < cell_voltage_array_temp.size()) {
+
+                    //相邻两节两两对比
+                    Integer ct = cell_voltage_array_temp.get(j);
+                    Integer ct2 = cell_voltage_array_temp.get(j + 1);
+
+
+                    if (Math.abs(ct - average) > SPEC_MARGIN_VALUE) {
+
+                        if (ct > average && ((average - ct2) > SPEC_MARGIN_VALUE)) {
+                            error_count++;
+                            break;
+                        }
+                        if (ct < average && ((ct2 - average) > SPEC_MARGIN_VALUE)) {
+                            error_count++;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (error_count > 0) {
+                result = true;
+            }
+
+        }
+
+
+        return result;
+
+    }
+
+    //5. 电池电芯不良
+    @Override
+    public boolean check_error_BATTERY_CELL_A(BatteryParamsDto batteryParamsDto) {
+
+        boolean result = false;
+
+        //判断标准
+        Integer SPEC_LEAST_CELL_VOLTAGE = 30;
+        Integer SPEC_AVERAGE_CELL_VOLTAGE = 3000;
+        Integer SPEC_MIN_CELL_VOLTAGE = 1800;
+
+        Integer SPEC_DETA_SOC = 15;  //2019.04.15 从9%改为15%
+
+
+        //第1种情况
+        List<Integer> cell_voltage_array = new ArrayList<>();
+        List<Integer> cell_voltage_array_params = getCellVoltageList(batteryParamsDto);
+        if (cell_voltage_array_params.size() > 0) {
+
+            Integer err_count = 0;
+
+            for (int i = 0; i < cell_voltage_array_params.size(); i++) {
+                int ss = cell_voltage_array_params.get(i);
+                if (ss > SPEC_LEAST_CELL_VOLTAGE) {
+                    if (ss < SPEC_MIN_CELL_VOLTAGE) {
+                        err_count++;
+                    }
+                    cell_voltage_array.add(ss);
+                }
+            }
+
+            if (cell_voltage_array.size() > 0) {
+                int total = 0;
+                int size = 0;
+                for (int j = 0; j < cell_voltage_array.size(); j++) {
+                    int v = cell_voltage_array.get(j);
+                    total += v;
+                    size++;
+                }
+                Integer average = total / size;
+                if (err_count > 0 && average > SPEC_AVERAGE_CELL_VOLTAGE) {
+                    result = true;
+                    logger.info("故障:电池电芯不良(第1种情况)");
+                }
+            }
+        }
+
+
+        //第2种情况
+        if (!result) {
+            if (getOCVDiff(batteryParamsDto) > SPEC_DETA_SOC) {
+                result = true;
+                logger.info("故障:电池电芯不良(第2种情况)");
+            }
+        }
+
+
+        return result;
+    }
+
+    //6. 电池耗电过度
+    @Override
+    public boolean check_error_BATTERY_LOST(BatteryParamsDto batteryParamsDto) {
+
+        boolean result = false;
+
+        //参考标准
+        Integer SPEC_MIN_CELL_VOLTAGE_LOST = 1800;
+
+        List<Integer> cell_voltage_array_param = getCellVoltageList(batteryParamsDto);
+        Integer min_cell_voltage = Collections.min(cell_voltage_array_param);
+
+        if (min_cell_voltage > 30 && min_cell_voltage < SPEC_MIN_CELL_VOLTAGE_LOST) {
+            result = true;
+        }
+        return result;
+    }
+
+    //7. 电芯不均衡
+    @Override
+    public boolean check_error_BATTERY_BALANCE(BatteryParamsDto batteryParamsDto) {
+        boolean result = false;
+
+        //参考标准
+        Integer SPEC_DETA_SOC_BALANCE = 13;  //2019.04.15 从5%改为13%
+
+
+        if (getOCVDiff(batteryParamsDto) > SPEC_DETA_SOC_BALANCE) {
+            result = true;
+        }
+
+        return result;
+    }
+
+    //8. 电容比例错误
+    @Override
+    public boolean check_error_ratedCap(BatteryParamsDto batteryParamsDto) {
+        return false;
+    }
+
+    //电芯数组
+    private List<Integer> getCellVoltageList(BatteryParamsDto batteryParamsDto) {
+
+        List<Integer> cell_voltage_array = new ArrayList<Integer>();
+
+        String[] cell_voltage_list = batteryParamsDto.getCell_voltage_list().trim().split(",");
+
+        for (String s : cell_voltage_list) {
+            Integer it = Integer.parseInt(s);
+            if (it > 30) {
+                cell_voltage_array.add(Integer.parseInt(s));
+            }
+        }
+
+        return cell_voltage_array;
+    }
+
+    //获取OCV值
+    private Integer getOCVValue(List<Integer> ocvList, Integer cellVoltage) {
+
+        Integer diff_soc = 0;
+
+        if (ocvList.size() > 0) {
+            for (Integer i : ocvList) {
+                if (cellVoltage < i) {
+                    break;
+                }
+                diff_soc++;
+            }
+        }
+
+        return diff_soc;
+    }
+
+    //获取ocv偏差(最终结果),这里要保证batteryParamsDto已经设置了ocv_list
+    private Integer getOCVDiff(BatteryParamsDto batteryParamsDto) {
+
+        Integer diff = 0;
+
+        List<Integer> cellVoltageList = getCellVoltageList(batteryParamsDto);
+
+
+        List<Integer> list = new ArrayList<Integer>();
+        List<Integer> ocv_list = batteryParamsDto.getOcv_list();
+
+        if (cellVoltageList.size() > 0) {
+            if (ocv_list != null) {
+                for (Integer v : cellVoltageList) {
+                    int ov = getOCVValue(ocv_list, v);
+                    list.add(ov);
+                }
+
+                if (list.size() > 0) {
+                    Integer max_value = Collections.max(list);
+                    Integer min_value = Collections.min(list);
+                    diff = max_value - min_value;
+                }
+            }
+        }
+
+        return diff;
+
+
+    }
+}

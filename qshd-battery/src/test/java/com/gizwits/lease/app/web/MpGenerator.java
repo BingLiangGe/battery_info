@@ -71,17 +71,17 @@ public class MpGenerator {
      * @param dsc
      */
     private static void createCoupon(DataSourceConfig dsc) {
-        String modelOutputStr = "D:/webProject/GitLab/qshd_batterylog/gizwits-lease-model/src/main/java";
+        String modelOutputStr = "D:/webProject/GitLab/battery_info/gizwits-lease-model/src/main/java";
         MpGeneratorUtil.createModel(dsc, modelOutputStr, "fuzball", "com.gizwits.lease", "battery_log", null,
-                new String[]{"battery_info"}, null);
+                new String[]{"err_maps"}, null);
 
-        String daoOutputStr = "D:/webProject/GitLab/qshd_batterylog/gizwits-lease-dao/src/main/java";
+        String daoOutputStr = "D:/webProject/GitLab/battery_info/gizwits-lease-dao/src/main/java";
         MpGeneratorUtil.createDao(dsc, daoOutputStr, "fuzball", "com.gizwits.lease", "battery_log", null,
-                new String[]{"battery_info"}, null);
+                new String[]{"err_maps"}, null);
 
-        String serviceOutputStr = "D:/webProject/GitLab/qshd_batterylog/gizwits-lease-service/src/main/java";
+        String serviceOutputStr = "D:/webProject/GitLab/battery_info/gizwits-lease-service/src/main/java";
         MpGeneratorUtil.createService(dsc, serviceOutputStr, "fuzball", "com.gizwits.lease", "battery_log", null,
-                new String[]{"battery_info"}, null);
+                new String[]{"err_maps"}, null);
 /*
 
         String controllerOutputStr = "D:/webProject/GitLab/qshd_batterylog/gizwits-lease-backend/src/main/java";
@@ -89,33 +89,9 @@ public class MpGenerator {
                 new String[]{"stat_user_day_timepack_card"}, null);
 */
 
-        String mapperOutputDir = "D:/webProject/GitLab/qshd_batterylog/gizwits-lease-dao/src/main/resources/mapper/";
+        String mapperOutputDir = "D:/webProject/GitLab/battery_info/gizwits-lease-dao/src/main/resources/mapper/";
         MpGeneratorUtil.createMapperXml(dsc, mapperOutputDir, "fuzball", "com.gizwits.lease", "battery_log", null,
-                new String[]{"battery_info"}, null);
-    }
-
-    private static void createBean(DataSourceConfig dsc) {
-        String modelOutputStr="G:/code/java/gizwits-lease-aep/gizwits-lease-model/src/main/java";
-        MpGeneratorUtil.createModel(dsc,modelOutputStr,"Joke","com.gizwits.lease","order",null,
-                new String[]{"device_ext_cabinet_password"},null);
-
-
-        String daoOutputStr = "G:/code/java/gizwits-lease-aep/gizwits-lease-dao/src/main/java";
-        MpGeneratorUtil.createDao(dsc,daoOutputStr,"Joke","com.gizwits.lease","order",null,
-                new String[]{"device_ext_cabinet_password"},null);
-
-
-        String serviceOutputStr = "G:/code/java/gizwits-lease-aep/gizwits-lease-service/src/main/java";
-        MpGeneratorUtil.createService(dsc,serviceOutputStr,"Joke","com.gizwits.lease","order",null,
-                new String[]{"device_ext_cabinet_password"},null);
-
-        String controllerOutputStr = "G:/code/java/gizwits-lease-aep/gizwits-lease-backend/src/main/java";
-        MpGeneratorUtil.createController(dsc,controllerOutputStr,"Joke","com.gizwits.lease","order",null,
-                new String[]{"device_ext_cabinet_password"},null);
-
-        String mapperOutputDir = "G:/code/java/gizwits-lease-aep/gizwits-lease-dao/src/main/resources/mapper/";
-        MpGeneratorUtil.createMapperXml(dsc,mapperOutputDir, "Joke","com.gizwits.lease","order",null,
-                new String[]{"device_ext_cabinet_password"},null);
+                new String[]{"err_maps"}, null);
     }
 
 }

@@ -1,0 +1,39 @@
+package com.gizwits.lease.battery_log.service;
+
+
+import com.gizwits.lease.battery_log.dto.BatteryParamsDto;
+
+public interface BatteryDetectService {
+
+    //1. 电池进水
+    boolean check_error_WATERED(BatteryParamsDto batteryParamsDto);
+
+    //2. BMS硬件错误
+    boolean check_error_BMS(BatteryParamsDto batteryParamsDto);
+
+    //3-pre:  单独检测是否有充电MOS管错误(给 【check_error_LINE_B:记录排线不良】 提供条件)
+    boolean check_MOS_Error(BatteryParamsDto batteryParamsDto);
+
+    //3. 记录排线不良
+    boolean check_error_LINE_B(BatteryParamsDto batteryParamsDto);
+    //3-1.记录排线不良(第2种情况)
+    //曾出现过"电池电芯不良"故障，且故障电芯为第一串或最高串,且"电池电芯不良"故障之后，
+    //故障串电芯电压恢复过正常,则说明此电池实为排线不良，而非"电池电芯不良"
+    //解决方法：这里不方便做处理，通过cron定时任务去处理。
+
+    //4. 在线排线不良
+    boolean check_error_LINE_A(BatteryParamsDto batteryParamsDto);
+
+    //5. 电池电芯不良
+    boolean check_error_BATTERY_CELL_A(BatteryParamsDto batteryParamsDto);
+
+    //6. 电池耗电过度
+    boolean check_error_BATTERY_LOST(BatteryParamsDto batteryParamsDto);
+
+    //7. 电芯不均衡
+    boolean check_error_BATTERY_BALANCE(BatteryParamsDto batteryParamsDto);
+
+    //8. 电容比例判断
+    boolean check_error_ratedCap(BatteryParamsDto batteryParamsDto);
+
+}

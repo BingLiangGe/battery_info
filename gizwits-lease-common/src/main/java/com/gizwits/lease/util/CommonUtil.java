@@ -1,25 +1,97 @@
 package com.gizwits.lease.util;
 
+
 import com.alibaba.fastjson.JSONObject;
-import org.apache.commons.lang.StringUtils;
+import com.google.gson.Gson;
+import com.google.gson.JsonSyntaxException;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Array;
 import java.math.BigDecimal;
-import java.util.Collection;
-import java.util.Map;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
-/**
- * 通用工具类
- * Created by yuqing on 2017/10/26.
- */
 public class CommonUtil {
 
     private static final Logger logger = LoggerFactory.getLogger(CommonUtil.class);
 
+    public static boolean isInvalidJson(String jsonString) {
+        try {
+            Gson gson = new Gson();
+            gson.fromJson(jsonString, Object.class);
+            return true;
+        } catch (JsonSyntaxException ex) {
+            return false;
+        }
+    }
+
+    public static String to8BitString(String binaryString) {
+        int len = binaryString.length();
+        for (int i = 0; i < 8 - len; i++) {
+            binaryString = "0" + binaryString;
+        }
+        return binaryString;
+    }
+
+    public static byte[] combine2Byte(byte[] bt1, byte[] bt2) {
+        byte[] byteResult = new byte[bt1.length + bt2.length];
+        System.arraycopy(bt1, 0, byteResult, 0, bt1.length);
+        System.arraycopy(bt2, 0, byteResult, bt1.length, bt2.length);
+        return byteResult;
+    }
+
+    /**
+     * Java将Unix时间戳转换成指定格式日期字符串
+     *
+     * @param timestampString 时间戳 如："1473048265";
+     * @param formats         要格式化的格式 默认："yyyy-MM-dd HH:mm:ss";
+     * @return 返回结果 如："2016-09-05 16:06:42";
+     */
+    public static String UnixToDate(String timestampString, String formats) {
+        if (StringUtils.isEmpty(formats))
+            formats = "yyyy-MM-dd HH:mm:ss";
+        Long timestamp = Long.parseLong(timestampString) * 1000;
+        return new SimpleDateFormat(formats, Locale.CHINA).format(new Date(timestamp));
+    }
+
+
+    //获取unix时间戳(秒)
+    public static int DateToUnixSeconds(Date date) {
+        if (null == date) {
+            return 0;
+        }
+        String timestamp = String.valueOf(date.getTime() / 1000);
+        return Integer.valueOf(timestamp);
+    }
+
+    //使用1字节就可以表示b
+    public static String intToHex8(int b) {
+        return String.format("%02x", b);//2表示需要两个16进行数
+    }
+
+    //需要使用2字节表示b
+    public static String intToHex16(int b) {
+        return String.format("%04x", b);
+    }
+
+    //需要使用4字节表示b
+    public static String intToHex32(int b) {
+        return String.format("%08x", b);
+    }
+
+    public static boolean isNullOrEmpty(String str) {
+
+        if (str == null) {
+            return true;
+        } else {
+            return (StringUtils.isEmpty(str) || StringUtils.isBlank(str));
+        }
+    }
+
     public static Integer getAvailableTime(String command) {
-        if (StringUtils.isBlank(command)) {
+        if (org.apache.commons.lang.StringUtils.isBlank(command)) {
             return null;
         }
 

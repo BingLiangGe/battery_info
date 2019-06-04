@@ -1,0 +1,29 @@
+package com.gizwits.lease.battery_log.dto;
+
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+public class BatteryParamsDto {
+
+    private Integer ts;                 // 检测时间戳，由客户端传入
+    private String sn;
+
+    //cell_voltage_list是app传过来的一个电芯电压字符串,
+    //这个字符串传递值之后，要马上setOcv_list
+    private String cell_voltage_list;
+    //根据cell_voltage_list计算ocv_list值并set.
+    private List<Integer> ocv_list;          // OCV List
+
+    private String bms_error_status;    // 这里传16进制字符串
+    private Integer env_humidity;       // 环境湿度
+    private Integer max_cell_voltage;   // 最大电压
+
+    private Integer user; //app用户id
+
+    private Integer chuanshu;// 电芯串数
+
+    private Integer cycle_count;  //循环次数（如果有），用来计算保修级别
+
+}

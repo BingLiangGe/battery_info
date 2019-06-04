@@ -1,7 +1,6 @@
 package com.gizwits.lease.battery_log.dao;
 
 import com.gizwits.lease.battery_log.dto.BatteryLogdto;
-import com.gizwits.lease.battery_log.dto.BatteryNameDto;
 import com.gizwits.lease.battery_log.entity.BatteryLog;
 import com.baomidou.mybatisplus.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;

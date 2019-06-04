@@ -1,14 +1,21 @@
 package com.gizwits.lease.app.web;
 
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.mapper.EntityWrapper;
 import com.gizwits.boot.base.BaseController;
+import com.gizwits.boot.base.Constants;
 import com.gizwits.boot.base.ResponseObject;
 import com.gizwits.lease.app.utils.LeaseUtil;
 import com.gizwits.lease.battery_log.dao.BatteryInfoDao;
 import com.gizwits.lease.battery_log.dao.BatteryLogDao;
+import com.gizwits.lease.battery_log.dto.BatteryInfoMsgdto;
 import com.gizwits.lease.battery_log.dto.BatteryInfodto;
+import com.gizwits.lease.battery_log.dto.BatteryParamsDto;
+import com.gizwits.lease.battery_log.entity.ErrMaps;
+import com.gizwits.lease.battery_log.service.BatteryDetectService;
 import com.gizwits.lease.battery_log.service.BatteryInfoService;
 import com.gizwits.lease.battery_log.service.BatteryLogService;
+import com.gizwits.lease.battery_log.service.ErrMapsService;
 import com.gizwits.lease.constant.TradeOrderType;
 import com.gizwits.lease.redis.RedisService;
 
@@ -22,10 +29,11 @@ import org.springframework.web.bind.annotation.*;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
 import javax.validation.Valid;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 import java.util.Calendar;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import  com.gizwits.lease.battery_log.dto.BatteryNameDto;
 
 /**
  * Copyright (C), 2018-2019, 骑士换电
@@ -48,13 +56,9 @@ public class Batterylog extends BaseController {
     @Autowired
     private RedisService redisService;
     @Autowired
-    private BatteryLogDao batteryLogDao;
-    @Autowired
-    private BatteryInfoDao batteryInfoDao;
-    @Autowired
-    private BatteryLogService batteryLogService;
-    @Autowired
     private BatteryInfoService batteryInfoService;
+    @Autowired
+    private BatteryDetectService batteryDetectService;
 
     @ApiOperation(value = "插入日志", notes = "插入日志",consumes = "application/json")
     @RequestMapping(value = "/savelog",method = RequestMethod.POST)
@@ -97,10 +101,6 @@ public class Batterylog extends BaseController {
         return (int)tid;
     }
 
-    /*public long gengerLongNum(long originNum){
-        return originNum++;
-    };*/
-
      public synchronized long getLogID() {
         //long logid = redisService.getLogID();
         logger.warn("getand:" + count.get()+" logid:"+logid);
@@ -116,5 +116,15 @@ public class Batterylog extends BaseController {
         }
         //redisService.cacheLogID(String.valueOf(logid));
         return logid;
+    }
+
+    /**
+     * 发送告警到DMS
+     *
+     * @param paramsDto
+     */
+
+    public void askMsgToDMS(BatteryParamsDto paramsDto) {
+
     }
 }
