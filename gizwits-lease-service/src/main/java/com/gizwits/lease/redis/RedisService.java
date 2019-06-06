@@ -45,6 +45,8 @@ public class RedisService {
 
     private static final Logger logger = LoggerFactory.getLogger(RedisService.class);
     private final static String CURRENT_LOGID = "CURRENT_LOGID";
+    private final static String CURRENT_MSGURL = "CURRENT_MSGURL";
+    private final static String CURRENT_BATTERY_ERRORMAPS = "CURRENT_BATTERY_ERRORMAPS";
 
     private static final int LOCK_AUTO_EXPIRE_TIME_SECOND = 40;
     private static final int LOCK_FORCE_CLEAR_TIME_MINUTE = 10;
@@ -1404,5 +1406,37 @@ public class RedisService {
             return 0;
         }
         return Long.valueOf(result.toString());
+    }
+    /**********************缓存URL，避免多次生成************/
+    public void cacheSendMsgUrl(String url) {
+        if (StringUtils.isEmpty(url)) {
+            return;
+        }
+        redisTemplate.opsForValue().set(CURRENT_MSGURL, url);
+    }
+    public void deleteSendMsgUrl() {
+        redisTemplate.delete(CURRENT_MSGURL);
+    }
+    public String getSendMsgUrl() {
+        Object result = redisTemplate.opsForValue().get(CURRENT_MSGURL);
+        if (StringUtils.isEmpty(result)) {
+//            String url ="https://dms.qishilidian.com/dms/batteryWarning/warningInfoMsgBattery";
+            String url ="https://dms.qishilidian.com/dms/batteryWarning/warningInfoMsgBattery";
+            cacheSendMsgUrl(url);
+            return url;
+        }
+        return result.toString();
+    }
+    /**********************缓存错误列表，避免每次都查询，每小时重新更新一次************/
+    public void cacheBatteryErrorMap(String list) {
+        redisTemplate.opsForValue().set(CURRENT_BATTERY_ERRORMAPS, list, 600L, TimeUnit.SECONDS);
+    }
+
+    public String getBatteryErrorMap() {
+        Object result = redisTemplate.opsForValue().get(CURRENT_BATTERY_ERRORMAPS );
+        if (StringUtils.isEmpty(result)) {
+            return null;
+        }
+        return result.toString();
     }
 }

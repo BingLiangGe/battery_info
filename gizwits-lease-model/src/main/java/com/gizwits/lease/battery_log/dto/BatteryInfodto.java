@@ -16,7 +16,7 @@ public class BatteryInfodto {
 	/**
 	 * 分表日志id
 	 */
-	private Long logid;
+	private String logid;
 	/**
 	 * 电池条码
 	 */

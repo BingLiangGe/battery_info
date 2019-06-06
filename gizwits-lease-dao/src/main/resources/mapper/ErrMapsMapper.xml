@@ -10,6 +10,7 @@
 		<result column="func_name" property="funcName" />
 		<result column="remark" property="remark" />
 		<result column="banned" property="banned" />
+		<result column="level" property="level" />
 	</resultMap>
 
 </mapper>

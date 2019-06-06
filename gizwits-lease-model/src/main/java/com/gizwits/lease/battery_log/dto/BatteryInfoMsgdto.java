@@ -16,9 +16,13 @@ public class BatteryInfoMsgdto {
 	 */
 	private String warningName;
 	/**
-	 * 预警类型
+	 * 预警类型，内置：1.硬件故障、2.软件故障
 	 */
 	private Integer warningType;
+	/**
+	 * 错误码
+	 */
+	private Integer errCode;
 	/**
 	 * 创建时间，预警时间
 	 */
@@ -28,7 +32,7 @@ public class BatteryInfoMsgdto {
 	 */
 	private Double reportNumber;
 	/**
-	 * 预警级别，内置：1.紧急、2.常规
+	 * 预警级别，内置：1.常规、2.低风险、3.高风险、4.事故
 	 */
 	private Integer level;
 	/**

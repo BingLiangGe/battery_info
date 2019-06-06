@@ -1,15 +1,19 @@
 package com.gizwits.lease.app.web;
 
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.mapper.EntityWrapper;
+import com.baomidou.mybatisplus.mapper.Wrapper;
 import com.gizwits.boot.base.BaseController;
 import com.gizwits.boot.base.ResponseObject;
 import com.gizwits.lease.app.utils.LeaseUtil;
 import com.gizwits.lease.battery_log.dto.BatteryInfodto;
 import com.gizwits.lease.battery_log.dto.BatteryParamsDto;
+import com.gizwits.lease.battery_log.entity.BatteryInfo;
 import com.gizwits.lease.battery_log.service.BatteryDetectService;
 import com.gizwits.lease.battery_log.service.BatteryInfoService;
 import com.gizwits.lease.redis.RedisService;
 
+import com.google.gson.Gson;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;
@@ -51,7 +55,9 @@ public class Batterylog extends BaseController {
     @RequestMapping(value = "/savelog",method = RequestMethod.POST)
     public @ResponseBody
     ResponseObject<BatteryInfodto> savelog(@RequestBody @Valid String requestObject ){
-        long logNum = getLogID();
+        /*BatteryInfo batteryInfo = batteryInfoService.selectOne(new EntityWrapper<BatteryInfo>().eq("logid","1015590315490476288"));
+        logger.info(new Gson().toJson(batteryInfo));*/
+        String logNum = String.valueOf(getLogID());
         BatteryInfodto infodto = JSONObject.parseObject(requestObject,BatteryInfodto.class);
         infodto.setWarning(0);
         infodto.setLogid(logNum);
@@ -67,7 +73,7 @@ public class Batterylog extends BaseController {
     @RequestMapping(value = "/saveWarninglog",method = RequestMethod.POST)
     public @ResponseBody
     ResponseObject<BatteryInfodto> saveWarninglog(@RequestBody @Valid String requestObject ){
-        long logNum = getLogID();
+        String logNum = String.valueOf(getLogID());
         BatteryInfodto infodto = JSONObject.parseObject(requestObject,BatteryInfodto.class);
         infodto.setWarning(1);
         infodto.setLogid(logNum);

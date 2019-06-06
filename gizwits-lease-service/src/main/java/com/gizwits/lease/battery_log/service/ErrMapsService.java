@@ -1,6 +1,8 @@
 package com.gizwits.lease.battery_log.service;
 
+import com.gizwits.lease.battery_log.dto.BatteryInfodto;
 import com.gizwits.lease.battery_log.dto.BatteryParamsDto;
+import com.gizwits.lease.battery_log.entity.BatteryInfo;
 import com.gizwits.lease.battery_log.entity.ErrMaps;
 import com.baomidou.mybatisplus.service.IService;
 
@@ -19,5 +21,5 @@ public interface ErrMapsService extends IService<ErrMaps> {
      * @param paramsDto
      * @return
      */
-	Integer getBatteryError(BatteryParamsDto paramsDto);
+    BatteryInfodto getBatteryError(BatteryParamsDto paramsDto,BatteryInfodto batteryInfodto);
 }

@@ -24,7 +24,7 @@ public class BatteryInfo extends Model<BatteryInfo> {
     /**
      * 分表日志id
      */
-    private Long logid;
+    private String logid;
     /**
      * 电池条码
      */
@@ -174,11 +174,20 @@ public class BatteryInfo extends Model<BatteryInfo> {
         this.warning = warning;
     }
 
-    public Long getLogid() {
+//    public Long getLogid() {
+//        return logid;
+//    }
+//
+//    public void setLogid(Long logid) {
+//        this.logid = logid;
+//    }
+
+
+    public String getLogid() {
         return logid;
     }
 
-    public void setLogid(Long logid) {
+    public void setLogid(String logid) {
         this.logid = logid;
     }
 

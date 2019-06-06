@@ -26,4 +26,10 @@ public class BatteryParamsDto {
 
     private Integer cycle_count;  //循环次数（如果有），用来计算保修级别
 
+    private Integer cell_temp_1;//电芯#1
+    private Integer cell_temp_2;//电芯#1
+    private Integer cell_temp_diff;//电芯温度差
+
+    private Integer mos_temp;//mos管温度
+
 }

@@ -38,7 +38,10 @@ public class ErrMaps extends Model<ErrMaps> {
      * 是否禁用(默认否)
      */
 	private String banned;
-
+	/**
+	 * 故障级别
+	 */
+	private Integer level;
 
 	public Integer getErrCode() {
 		return errCode;
@@ -93,4 +96,11 @@ public class ErrMaps extends Model<ErrMaps> {
 		return this.errCode;
 	}
 
+	public Integer getLevel() {
+		return level;
+	}
+
+	public void setLevel(Integer level) {
+		this.level = level;
+	}
 }
