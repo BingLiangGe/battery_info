@@ -61,7 +61,7 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
 
     @Override
     public BatteryInfodto getBatteryError(BatteryParamsDto paramsDto, BatteryInfodto batteryInfodto) {
-        String list = redisService.getBatteryErrorMap();
+        String list = "";// redisService.getBatteryErrorMap();
         List<ErrMaps> errMapsList = null;
         Integer isWarning =0;
         if (CommonUtil.isNullOrEmpty(list)) {
@@ -82,7 +82,7 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
                 Method m = cls.getMethod(maps.getFuncName(), BatteryParamsDto.class);
                 Object so = m.invoke(obj, paramsDto);
                 Errordto errordto = gson.fromJson(gson.toJson(so), Errordto.class);
-                //log.error("error>{}", gson.toJson(errordto));
+                log.error("error>{}", gson.toJson(errordto));
                 if (errordto.isResult()) {
                     isWarning = 1;
                     batteryInfodto.setWarning(isWarning);
@@ -107,12 +107,13 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
 
     @Async(value = "threadPoolTaskExecutor")
     public void sendToMsgDMS(ErrMaps maps, BatteryInfodto infodto, Errordto errordto) {
-        log.error("发送告警:{},条码：{},TS:{},logId:{}", maps.getErrDesc(), infodto.getSn(), infodto.getTs(),infodto.getLogid());
         String url = redisService.getSendMsgUrl();
-        log.error("msgURL：" + url);
-        /**
-         * 封装预警内容
-         */
+        log.warn("发送告警:{},条码：{},TS:{},logId:{},err:{},msgURL:", maps.getErrDesc(), infodto.getSn(), infodto.getTs(),infodto.getLogid(),errordto.getErrDesc());
+        if(Objects.isNull(url)){
+            log.error("没有推送url");
+            return;
+        }
+        /** 封装预警内容 **/
         BatteryInfoMsgdto batteryInfoMsgdto = new BatteryInfoMsgdto();
         batteryInfoMsgdto.setWarningName(maps.getErrDesc());//告警名称
         batteryInfoMsgdto.setWarningType(1);//错误类型

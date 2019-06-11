@@ -38,6 +38,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     //2. 电池温度判断
     @Override
     public Errordto check_error_CELL_TEMP(BatteryParamsDto batteryParamsDto) {
+        logger.info("检查电池温度");
         //判断标准参考
         Integer SPEC_ENV_HUMIDITY = 55;       //温度度大于数值
         Integer env_humidity = 0;//初始默认上报数值
@@ -68,35 +69,77 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
 
             //CommonUtil.intToHex32(i)
             String status = batteryParamsDto.getBms_error_status();
-            //logger.info("bms error status:" + status);
+            logger.info("bms error status:" + status);
             String s_binary = TransformUtil.hexString2binaryString(CommonUtil.intToHex32(Integer.parseInt(status)));
-
-//            logger.info("标志位:【Byte0-Bit0 保护IC出错】=>:" + s_binary.substring(31, 32));
-//            logger.info("标志位:【Byte0-Bit6 放电MOS损坏】=>:" + s_binary.substring(25, 26));
-//            logger.info("标志位:【Byte0-Bit7 充电MOS损坏】=>:" + s_binary.substring(24, 25));
-//            logger.info("标志位:【Byte3-Bit2 放电保险损坏】=>:" + s_binary.substring(5, 6));
-//            logger.info("标志位:【Byte3-Bit3 充电保险损坏】=>:" + s_binary.substring(4, 5));
+            logger.info("s_binary:"+s_binary);
+            /*logger.info("标志位:【Byte0-Bit0 保护IC出错】=>:" + s_binary.substring(31, 32));
+            logger.info("标志位:【Byte0-Bit1 电芯掉线】=>:" + s_binary.substring(30, 31));
+            logger.info("标志位:【Byte0-Bit6 放电MOS损坏】=>:" + s_binary.substring(25, 26));
+            logger.info("标志位:【Byte0-Bit7 充电MOS损坏】=>:" + s_binary.substring(24, 25));
+            logger.info("标志位:【Byte1-Bit0 过充错误】=>:" + s_binary.substring(23, 24));
+            logger.info("标志位:【Byte1-Bit1 初级过放】=>:" + s_binary.substring(22, 23));
+            logger.info("标志位:【Byte1-Bit3 初级过流】=>:" + s_binary.substring(20, 21));
+            logger.info("标志位:【Byte1-Bit5 充电过流】=>:" + s_binary.substring(18, 19));
+            logger.info("标志位:【Byte3-Bit2 放电保险损坏】=>:" + s_binary.substring(5, 6));
+            logger.info("标志位:【Byte3-Bit3 充电保险损坏】=>:" + s_binary.substring(4, 5));*/
             if (s_binary.substring(31, 32).equals("1")
                     || s_binary.substring(25, 26).equals("1")
                     || s_binary.substring(24, 25).equals("1")
                     || s_binary.substring(5, 6).equals("1")
-                    || s_binary.substring(4, 5).equals("1")) {
+                    || s_binary.substring(4, 5).equals("1")
+                    || s_binary.substring(30, 31).equals("1")) {
 
+                if (s_binary.substring(31, 32).equals("1")) {
+                    logger.info("故障:保护IC出错");
+                    errdesc += "[保护IC出错]";
+                }
+                if (s_binary.substring(30, 31).equals("1")) {
+                    logger.info("故障:电芯掉线");
+                    errdesc += "[电芯掉线]";
+                }
+                if (s_binary.substring(25, 26).equals("1")) {
+                    logger.info("故障:放电MOS损坏");
+                    errdesc += "[放电MOS损坏]";
+                }
                 if (s_binary.substring(24, 25).equals("1")) {
                     logger.info("故障:充电MOS损坏");
-                    errdesc = "BMS:充电MOS损坏";
+                    errdesc += "[充电MOS损坏]";
+                }
+                if (s_binary.substring(23, 24).equals("1")) {
+                    logger.info("故障:过充错误");
+                    errdesc += "[过充错误]";
+                }
+                if (s_binary.substring(22, 23).equals("1")) {
+                    logger.info("故障:初级过放");
+                    errdesc += "[初级过放]";
+                }
+                if (s_binary.substring(20, 21).equals("1")) {
+                    logger.info("故障:初级过流");
+                    errdesc += "[初级过流]";
+                }
+                if (s_binary.substring(18, 19).equals("1")) {
+                    logger.info("故障:充电过流");
+                    errdesc += "[充电过流]";
+                }
+                if (s_binary.substring(5, 6).equals("1")) {
+                    logger.info("故障:放电保险损坏");
+                    errdesc += "[放电保险损坏]";
+                }
+                if (s_binary.substring(4, 5).equals("1")) {
+                    logger.info("故障:充电保险损坏");
+                    errdesc += "[充电保险损坏]";
                 }
 
                 result = true;
             }
         }
-
+        logger.info(errdesc);
         return new Errordto(result, batteryParamsDto.getBms_error_status(), errdesc);
     }
 
     //4-pre:  单独检测是否有充电MOS管错误(给 【check_error_LINE_B:记录排线不良】 提供条件)
     public Errordto check_MOS_Error(BatteryParamsDto batteryParamsDto) {
-
+        logger.info("单独检测是否有充电MOS管错误");
         boolean result = false;
         String s_binary = null;
         if (batteryParamsDto.getBms_error_status() != null &&
@@ -116,7 +159,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     //4. 记录排线不良
     @Override
     public Errordto check_error_LINE_B(BatteryParamsDto batteryParamsDto) {
-
+        logger.info("检查记录排线不良");
         //logger.info("ocv diff:"+getOCVDiff(batteryParamsDto));
         String errdesc = null;
         boolean result = false;
@@ -148,7 +191,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     //5. 在线排线不良
     @Override
     public Errordto check_error_LINE_A(BatteryParamsDto batteryParamsDto) {
-
+        logger.info("检查在线排线不良");
         boolean result = false;
         Integer SPEC_MARGIN_VALUE = 300;
 
@@ -223,13 +266,13 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     //6. 电池电芯不良
     @Override
     public Errordto check_error_BATTERY_CELL_A(BatteryParamsDto batteryParamsDto) {
-
+        logger.info("检查电池电芯不良");
         boolean result = false;
 
         //判断标准
         Integer SPEC_LEAST_CELL_VOLTAGE = 30;
         Integer SPEC_AVERAGE_CELL_VOLTAGE = 3000;
-        Integer SPEC_MIN_CELL_VOLTAGE = 1800;
+        Integer SPEC_MIN_CELL_VOLTAGE = 2400;//2019-6-11 从 1800 改为2400 1.8v->2.4v
 
         Integer SPEC_DETA_SOC = 15;  //2019.04.15 从9%改为15%
 
@@ -286,11 +329,11 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     //7. 电池耗电过度
     @Override
     public Errordto check_error_BATTERY_LOST(BatteryParamsDto batteryParamsDto) {
-
+        logger.info("检查电池耗电过度");
         boolean result = false;
 
         //参考标准
-        Integer SPEC_MIN_CELL_VOLTAGE_LOST = 1800;
+        Integer SPEC_MIN_CELL_VOLTAGE_LOST = 2400;//2019-6-11 从 1800 改为2400 1.8v->2.4v
 
         List<Integer> cell_voltage_array_param = getCellVoltageList(batteryParamsDto);
         Integer min_cell_voltage = Collections.min(cell_voltage_array_param);
@@ -305,7 +348,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     @Override
     public Errordto check_error_BATTERY_BALANCE(BatteryParamsDto batteryParamsDto) {
         boolean result = false;
-
+        logger.info("检查电芯不均衡");
         //参考标准
         Integer SPEC_DETA_SOC_BALANCE = 13;  //2019.04.15 从5%改为13%
 
@@ -320,12 +363,13 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     //9. 电容比例错误
     @Override
     public Errordto check_error_ratedCap(BatteryParamsDto batteryParamsDto) {
+        logger.info("检查电容比例错误");
         return new Errordto(false, null, "电容比例错误");
     }
 
     //电芯数组
     private List<Integer> getCellVoltageList(BatteryParamsDto batteryParamsDto) {
-
+        logger.info("检查电芯数组");
         List<Integer> cell_voltage_array = new ArrayList<Integer>();
 
         String[] cell_voltage_list = batteryParamsDto.getCell_voltage_list().trim().split(",");

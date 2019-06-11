@@ -133,7 +133,7 @@ public class BatteryInfoServiceImpl extends ServiceImpl<BatteryInfoDao, BatteryI
 
     private String getcellVoltageList(BatteryInfodto infodto) {
 
-        String cell = null;
+        String cell = "";
         if (Objects.nonNull(infodto.getCell_voltage_1())) {
             cell += infodto.getCell_voltage_1() + ",";
         }
