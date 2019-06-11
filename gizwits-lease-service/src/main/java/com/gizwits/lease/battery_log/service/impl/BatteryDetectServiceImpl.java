@@ -38,7 +38,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     //2. 电池温度判断
     @Override
     public Errordto check_error_CELL_TEMP(BatteryParamsDto batteryParamsDto) {
-        logger.info("检查电池温度");
+        //logger.info("检查电池温度");
         //判断标准参考
         Integer SPEC_ENV_HUMIDITY = 55;       //温度度大于数值
         Integer env_humidity = 0;//初始默认上报数值
@@ -172,7 +172,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
 
     //4-pre:  单独检测是否有充电MOS管错误(给 【check_error_LINE_B:记录排线不良】 提供条件)
     public Errordto check_MOS_Error(BatteryParamsDto batteryParamsDto) {
-        logger.info("单独检测是否有充电MOS管错误");
+        //logger.info("单独检测是否有充电MOS管错误");
         boolean result = false;
         String s_binary = null;
         if (batteryParamsDto.getBms_error_status() != null &&
@@ -192,7 +192,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     //4. 记录排线不良
     @Override
     public Errordto check_error_LINE_B(BatteryParamsDto batteryParamsDto) {
-        logger.info("检查记录排线不良");
+        //logger.info("检查记录排线不良");
         //logger.info("ocv diff:"+getOCVDiff(batteryParamsDto));
         String errdesc = null;
         boolean result = false;
@@ -224,7 +224,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     //5. 在线排线不良
     @Override
     public Errordto check_error_LINE_A(BatteryParamsDto batteryParamsDto) {
-        logger.info("检查在线排线不良");
+        //logger.info("检查在线排线不良");
         boolean result = false;
         Integer SPEC_MARGIN_VALUE = 300;
         String reportNumber = "0";
@@ -302,7 +302,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     //6. 电池电芯不良
     @Override
     public Errordto check_error_BATTERY_CELL_A(BatteryParamsDto batteryParamsDto) {
-        logger.info("检查电池电芯不良");
+        //logger.info("检查电池电芯不良");
         boolean result = false;
         String reportNumber="";
         //判断标准
@@ -366,7 +366,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     //7. 电池耗电过度
     @Override
     public Errordto check_error_BATTERY_LOST(BatteryParamsDto batteryParamsDto) {
-        logger.info("检查电池耗电过度");
+        //logger.info("检查电池耗电过度");
         boolean result = false;
 
         //参考标准
@@ -388,7 +388,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     @Override
     public Errordto check_error_BATTERY_BALANCE(BatteryParamsDto batteryParamsDto) {
         boolean result = false;
-        logger.info("检查电芯不均衡");
+        //logger.info("检查电芯不均衡");
         //参考标准
         Integer SPEC_DETA_SOC_BALANCE = 13;  //2019.04.15 从5%改为13%
 
@@ -403,13 +403,13 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     //9. 电容比例错误
     @Override
     public Errordto check_error_ratedCap(BatteryParamsDto batteryParamsDto) {
-        logger.info("检查电容比例错误");
+        //logger.info("检查电容比例错误");
         return new Errordto(false, null, "电容比例错误");
     }
 
     //电芯数组
     private List<Integer> getCellVoltageList(BatteryParamsDto batteryParamsDto) {
-        logger.info("检查电芯数组");
+        //logger.info("检查电芯数组");
         List<Integer> cell_voltage_array = new ArrayList<Integer>();
         if(!CommonUtil.isNullOrEmpty(batteryParamsDto.getCell_voltage_list())){
             String[] cell_voltage_list = batteryParamsDto.getCell_voltage_list().trim().split(",");
