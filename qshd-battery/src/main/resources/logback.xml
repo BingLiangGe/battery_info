@@ -1,33 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration debug="false">
     <!--定义日志文件的存储地址 勿在 LogBack 的配置中使用相对路径-->
-    <!--<property name="LOG_HOME" value="/data/lease/logs/dms" />
+    <property name="LOG_HOME" value="/data/lease/logs/battery_info" />
 
-    &lt;!&ndash; 控制台输出 &ndash;&gt;
+    <!-- 控制台输出 -->
     <appender name="STDOUT_APPENDER" class="ch.qos.logback.core.ConsoleAppender">
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
-            &lt;!&ndash;格式化输出：%d表示日期，%thread表示线程名，%-5level：级别从左显示5个字符宽度%msg：日志消息，%n是换行符&ndash;&gt;
+            <!--格式化输出：%d表示日期，%thread表示线程名，%-5level：级别从左显示5个字符宽度%msg：日志消息，%n是换行符-->
             <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
         </encoder>
     </appender>
 
-    &lt;!&ndash; 租赁平台总日志 &ndash;&gt;
+    <!-- 租赁平台总日志 -->
     <appender name="LEASE_LOG_APPENDER"  class="ch.qos.logback.core.rolling.RollingFileAppender">
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            &lt;!&ndash;日志文件输出的文件名&ndash;&gt;
+            <!--日志文件输出的文件名-->
             <FileNamePattern>${LOG_HOME}/lease.%d{yyyy-MM-dd}.%i.log</FileNamePattern>
-            &lt;!&ndash;单个文件最大大小，超出后文件名中的%i加一&ndash;&gt;
+            <!--单个文件最大大小，超出后文件名中的%i加一-->
             <maxFileSize>100MB</maxFileSize>
-            &lt;!&ndash;日志文件保留天数&ndash;&gt;
+            <!--日志文件保留天数-->
             <maxHistory>60</maxHistory>
-            &lt;!&ndash;总日志大小，超出后删除历史数据&ndash;&gt;
+            <!--总日志大小，超出后删除历史数据-->
             <totalSizeCap>2GB</totalSizeCap>
         </rollingPolicy>
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
-            &lt;!&ndash;格式化输出：%d表示日期，%thread表示线程名，%-5level：级别从左显示5个字符宽度%msg：日志消息，%n是换行符&ndash;&gt;
+            <!--格式化输出：%d表示日期，%thread表示线程名，%-5level：级别从左显示5个字符宽度%msg：日志消息，%n是换行符-->
             <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
         </encoder>
     </appender>
+<!--
 
     &lt;!&ndash; 产品日志 &ndash;&gt;
     <appender name="PRODUCT_LOG_APPENDER"  class="ch.qos.logback.core.rolling.RollingFileAppender">
@@ -121,26 +122,26 @@
         </encoder>
     </appender>
 
+-->
 
-    &lt;!&ndash; SQL日志 &ndash;&gt;
+    <!-- SQL日志 -->
     <appender name="SQL_LOG_APPENDER"  class="ch.qos.logback.core.rolling.RollingFileAppender">
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            &lt;!&ndash;日志文件输出的文件名&ndash;&gt;
+            <!--日志文件输出的文件名-->
             <FileNamePattern>${LOG_HOME}/sql.%d{yyyy-MM-dd}.%i.log</FileNamePattern>
-            &lt;!&ndash;单个文件最大大小，超出后文件名中的%i加一&ndash;&gt;
+            <!--单个文件最大大小，超出后文件名中的%i加一-->
             <maxFileSize>100MB</maxFileSize>
-            &lt;!&ndash;日志文件保留天数&ndash;&gt;
+            <!--日志文件保留天数-->
             <maxHistory>60</maxHistory>
-            &lt;!&ndash;总日志大小，超出后删除历史数据&ndash;&gt;
+            <!--总日志大小，超出后删除历史数据-->
             <totalSizeCap>2GB</totalSizeCap>
         </rollingPolicy>
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
-            &lt;!&ndash;格式化输出：%d表示日期，%thread表示线程名，%-5level：级别从左显示5个字符宽度%msg：日志消息，%n是换行符&ndash;&gt;
+            <!--格式化输出：%d表示日期，%thread表示线程名，%-5level：级别从左显示5个字符宽度%msg：日志消息，%n是换行符-->
             <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
         </encoder>
     </appender>
-
-
+<!--
     &lt;!&ndash; 系统模块日志,包括用户,模块,权限,系统配置 &ndash;&gt;
     <appender name="SYS_LOGGER_APPENDER"  class="ch.qos.logback.core.rolling.RollingFileAppender">
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
@@ -194,12 +195,9 @@
             <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
         </encoder>
     </appender>
-    <logger name="com.gizwits.lease.product.dao" level="DEBUG">
-        <appender-ref ref="STDOUT_APPENDER"/>
-    </logger>
-    <logger name="com.gizwits.lease.stat.dao" level="DEBUG">
-        <appender-ref ref="STDOUT_APPENDER"/>
-    </logger>
+-->
+
+<!--
 
     &lt;!&ndash;产品日志&ndash;&gt;
     <logger name="PRODUCT_LOGGER" level="INFO">
@@ -250,10 +248,11 @@
         <appender-ref ref="NETTY_LOG" />
     </logger>
 
+-->
 
-    &lt;!&ndash; 日志输出级别 &ndash;&gt;
+    <!-- 日志输出级别 -->
     <root level="INFO">
         <appender-ref ref="STDOUT_APPENDER" />
         <appender-ref ref="LEASE_LOG_APPENDER"/>
-    </root>-->
+    </root>
 </configuration>
