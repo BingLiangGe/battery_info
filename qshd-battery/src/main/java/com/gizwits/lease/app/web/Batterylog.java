@@ -55,7 +55,7 @@ public class Batterylog extends BaseController {
     @RequestMapping(value = "/savelog",method = RequestMethod.POST)
     public @ResponseBody
     ResponseObject<BatteryInfodto> savelog(@RequestBody @Valid String requestObject ){
-        /*BatteryInfo batteryInfo = batteryInfoService.selectOne(new EntityWrapper<BatteryInfo>().eq("logid","1015590315490476288"));
+        /*BatteryInfo batteryInfo = batteryInfoService.selectOne(new EntityWrapper<BatteryInfo>().eq("logid","1015602428995437096"));
         logger.info(new Gson().toJson(batteryInfo));*/
         String logNum = String.valueOf(getLogID());
         BatteryInfodto infodto = JSONObject.parseObject(requestObject,BatteryInfodto.class);
