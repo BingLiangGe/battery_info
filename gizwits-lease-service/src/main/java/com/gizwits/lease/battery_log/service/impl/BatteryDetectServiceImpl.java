@@ -86,9 +86,14 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
             if (s_binary.substring(31, 32).equals("1")
                     || s_binary.substring(25, 26).equals("1")
                     || s_binary.substring(24, 25).equals("1")
+                    || s_binary.substring(23, 24).equals("1")
+                    || s_binary.substring(22, 23).equals("1")
+                    || s_binary.substring(20, 21).equals("1")
+                    || s_binary.substring(18, 19).equals("1")
                     || s_binary.substring(5, 6).equals("1")
                     || s_binary.substring(4, 5).equals("1")
-                    || s_binary.substring(30, 31).equals("1")) {
+                    || s_binary.substring(30, 31).equals("1")
+                    || s_binary.substring(0, 1).equals("1")) {
 
                 if (s_binary.substring(31, 32).equals("1")) {
                     logger.info("故障:保护IC出错");
