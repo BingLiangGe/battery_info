@@ -72,17 +72,41 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
             logger.info("bms error status:" + status);
             String s_binary = TransformUtil.hexString2binaryString(CommonUtil.intToHex32(Integer.parseInt(status)));
             logger.info("s_binary:"+s_binary);
-            /*logger.info("标志位:【Byte0-Bit0 保护IC出错】=>:" + s_binary.substring(31, 32));
+            /*logger.info("标志位:【Byte0-Bit0 保护IC出错】=>:" + s_binary.substring(31, 32));     //判断01
             logger.info("标志位:【Byte0-Bit1 电芯掉线】=>:" + s_binary.substring(30, 31));
-            logger.info("标志位:【Byte0-Bit6 放电MOS损坏】=>:" + s_binary.substring(25, 26));
-            logger.info("标志位:【Byte0-Bit7 充电MOS损坏】=>:" + s_binary.substring(24, 25));
+            logger.info("标志位:【Byte0-Bit2 电芯不平衡】=>:" + s_binary.substring(29, 30));
+            logger.info("标志位:【Byte0-Bit3 计量出错】=>:" + s_binary.substring(28, 29));
+            logger.info("标志位:【Byte0-Bit4 记录出错】=>:" + s_binary.substring(27, 28));
+            logger.info("标志位:【Byte0-Bit5 时钟出错】=>:" + s_binary.substring(26, 27));
+            logger.info("标志位:【Byte0-Bit6 放电MOS损坏】=>:" + s_binary.substring(25, 26));    //判断02
+            logger.info("标志位:【Byte0-Bit7 充电MOS损坏】=>:" + s_binary.substring(24, 25));    //判断03
+
             logger.info("标志位:【Byte1-Bit0 过充错误】=>:" + s_binary.substring(23, 24));
             logger.info("标志位:【Byte1-Bit1 初级过放】=>:" + s_binary.substring(22, 23));
+            logger.info("标志位:【Byte1-Bit2 二级过放错误】=>:" + s_binary.substring(21, 22));
             logger.info("标志位:【Byte1-Bit3 初级过流】=>:" + s_binary.substring(20, 21));
+            logger.info("标志位:【Byte1-Bit4 二级过流】=>:" + s_binary.substring(19, 20));
             logger.info("标志位:【Byte1-Bit5 充电过流】=>:" + s_binary.substring(18, 19));
-            logger.info("标志位:【Byte3-Bit2 放电保险损坏】=>:" + s_binary.substring(5, 6));
-            logger.info("标志位:【Byte3-Bit3 充电保险损坏】=>:" + s_binary.substring(4, 5));
-            logger.info("标志位:【Byte3-Bit3 跌落故障】=>:" + s_binary.substring(0, 1));*/
+            logger.info("标志位:【Byte1-Bit6 软启动失败】=>:" + s_binary.substring(17, 18));
+            logger.info("标志位:【Byte1-Bit7 预充超时警告】=>:" + s_binary.substring(16, 17));
+
+            logger.info("标志位:【Byte2-Bit0 MOS温度传感器故障】=>:" + s_binary.substring(15, 16));
+            logger.info("标志位:【Byte2-Bit1 电芯温度传感器故障】=>:" + s_binary.substring(14, 15));
+            logger.info("标志位:【Byte2-Bit2 放电过温】=>:" + s_binary.substring(13, 14));
+            logger.info("标志位:【Byte2-Bit3 充电过温】=>:" + s_binary.substring(12, 13));
+            logger.info("标志位:【Byte2-Bit4 放电欠温】=>:" + s_binary.substring(11, 12));
+            logger.info("标志位:【Byte2-Bit5 充电欠温】=>:" + s_binary.substring(10, 11));
+            logger.info("标志位:【Byte2-Bit6 放电MOS过温】=>:" + s_binary.substring(9, 10));
+            logger.info("标志位:【Byte2-Bit7 充电MOS过温】=>:" + s_binary.substring(8, 9));
+
+            logger.info("标志位:【Byte3-Bit0 软启动电路过温】=>:" + s_binary.substring(7, 8));
+            logger.info("标志位:【Byte3-Bit1 Reserved】=>:" + s_binary.substring(6, 7));
+            logger.info("标志位:【Byte3-Bit2 放电保险损坏】=>:" + s_binary.substring(5, 6));      //判断04
+            logger.info("标志位:【Byte3-Bit3 充电保险损坏】=>:" + s_binary.substring(4, 5));      //判断05
+            logger.info("标志位:【Byte3-Bit4 三级过流】=>:" + s_binary.substring(3, 4));
+            logger.info("标志位:【Byte3-Bit5 四级过流】=>:" + s_binary.substring(2, 3));
+            logger.info("标志位:【Byte3-Bit6 配置错误】=>:" + s_binary.substring(1, 2));
+            logger.info("标志位:【Byte3-Bit7 跌落故障】=>:" + s_binary.substring(0, 1));   //判断06*/
             if (s_binary.substring(31, 32).equals("1")
                     || s_binary.substring(25, 26).equals("1")
                     || s_binary.substring(24, 25).equals("1")

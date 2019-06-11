@@ -82,7 +82,7 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
                 Method m = cls.getMethod(maps.getFuncName(), BatteryParamsDto.class);
                 Object so = m.invoke(obj, paramsDto);
                 Errordto errordto = gson.fromJson(gson.toJson(so), Errordto.class);
-                log.error("error>{}", gson.toJson(errordto));
+                //log.error("error>{}", gson.toJson(errordto));
                 if (errordto.isResult()) {
                     isWarning = 1;
                     batteryInfodto.setWarning(isWarning);
