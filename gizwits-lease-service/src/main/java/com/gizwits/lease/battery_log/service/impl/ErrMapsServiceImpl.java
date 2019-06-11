@@ -66,7 +66,7 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
         Integer isWarning =0;
         if (CommonUtil.isNullOrEmpty(list)) {
             //缓存到期后，重新查询并缓存
-            errMapsList = selectList(new EntityWrapper<ErrMaps>().orderBy("priority", true));
+            errMapsList = selectList(new EntityWrapper<ErrMaps>().eq("banned","Y").orderBy("priority", true));
             redisService.cacheBatteryErrorMap(gson.toJson(errMapsList));
         } else {
             Type type = new TypeToken<List<ErrMaps>>() {
