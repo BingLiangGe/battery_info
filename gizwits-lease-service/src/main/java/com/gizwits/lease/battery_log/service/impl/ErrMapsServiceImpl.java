@@ -74,7 +74,7 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
             }.getType();
             errMapsList = gson.fromJson(list, type);
         }
-        WarningEarlyConfig warningEarlyConfig = new WarningEarlyConfig();
+        WarningEarlyConfig warningEarlyConfig = null;
         for (ErrMaps maps : errMapsList) {
             try {
                 Class cls = Class.forName(batteryDetectService.getClass().getName());

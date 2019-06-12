@@ -91,9 +91,9 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
 
             //CommonUtil.intToHex32(i)
             String status = batteryParamsDto.getBms_error_status();
-            logger.info("bms error status:" + status);
+            //logger.info("bms error status:" + status);
             String s_binary = TransformUtil.hexString2binaryString(CommonUtil.intToHex32(Integer.parseInt(status)));
-            logger.info("s_binary:"+s_binary);
+            //logger.info("s_binary:"+s_binary);
             /*logger.info("标志位:【Byte0-Bit0 保护IC出错】=>:" + s_binary.substring(31, 32));     //判断01
             logger.info("标志位:【Byte0-Bit1 电芯掉线】=>:" + s_binary.substring(30, 31));
             logger.info("标志位:【Byte0-Bit2 电芯不平衡】=>:" + s_binary.substring(29, 30));
