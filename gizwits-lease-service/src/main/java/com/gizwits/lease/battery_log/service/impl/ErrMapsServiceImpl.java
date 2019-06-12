@@ -90,7 +90,7 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
                     batteryInfodto.setWarning(isWarning);
                     //跳出循环
                     sendToMsgDMS(maps, batteryInfodto, errordto);
-                    break;
+                    //break;
                 }
             } catch (ClassNotFoundException ex) {
                 log.error("无法找到指定的类异常：" + ex.getMessage());
