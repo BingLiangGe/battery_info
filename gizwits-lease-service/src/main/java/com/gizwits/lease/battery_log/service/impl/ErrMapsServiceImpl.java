@@ -80,7 +80,7 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
                 Class cls = Class.forName(batteryDetectService.getClass().getName());
                 Constructor c = cls.getConstructor();
                 Object obj = c.newInstance();
-                String config = redisService.getWarningEarlyCofig("check_error_CELL_TEMP");
+                String config = redisService.getWarningEarlyCofig(maps.getFuncName());
                 if (!CommonUtil.isNullOrEmpty(config)) {
                     warningEarlyConfig = gson.fromJson(config, WarningEarlyConfig.class);
                 }
