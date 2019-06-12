@@ -113,7 +113,7 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
     @Async(value = "threadPoolTaskExecutor")
     public void sendToMsgDMS(ErrMaps maps, BatteryInfodto infodto, Errordto errordto) {
         String url = redisService.getSendMsgUrl();
-        log.warn("发送告警:{},条码：{},TS:{},logId:{},err:{},msgURL:", maps.getErrDesc(), infodto.getSn(), infodto.getTs(),infodto.getLogid(),errordto.getErrDesc());
+        log.warn("发送告警:{},条码：{},TS:{},logId:{},err:{},msgURL:{}", maps.getErrDesc(), infodto.getSn(), infodto.getTs(),infodto.getLogid(),errordto.getErrDesc(),url);
         if(Objects.isNull(url)){
             log.error("没有推送url");
             return;
