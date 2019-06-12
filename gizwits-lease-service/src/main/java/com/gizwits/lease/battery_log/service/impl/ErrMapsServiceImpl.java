@@ -9,6 +9,7 @@ import com.gizwits.lease.battery_log.dto.Errordto;
 import com.gizwits.lease.battery_log.entity.BatteryInfo;
 import com.gizwits.lease.battery_log.entity.ErrMaps;
 import com.gizwits.lease.battery_log.dao.ErrMapsDao;
+import com.gizwits.lease.battery_log.entity.WarningEarlyConfig;
 import com.gizwits.lease.battery_log.service.BatteryDetectService;
 import com.gizwits.lease.battery_log.service.ErrMapsService;
 import com.baomidou.mybatisplus.service.impl.ServiceImpl;
@@ -73,14 +74,18 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
             }.getType();
             errMapsList = gson.fromJson(list, type);
         }
-
+        WarningEarlyConfig warningEarlyConfig = new WarningEarlyConfig();
         for (ErrMaps maps : errMapsList) {
             try {
                 Class cls = Class.forName(batteryDetectService.getClass().getName());
                 Constructor c = cls.getConstructor();
                 Object obj = c.newInstance();
-                Method m = cls.getMethod(maps.getFuncName(), BatteryParamsDto.class);
-                Object so = m.invoke(obj, paramsDto);
+                String config = redisService.getWarningEarlyCofig("check_error_CELL_TEMP");
+                if (!CommonUtil.isNullOrEmpty(config)) {
+                    warningEarlyConfig = gson.fromJson(config, WarningEarlyConfig.class);
+                }
+                Method m = cls.getMethod(maps.getFuncName(), BatteryParamsDto.class,WarningEarlyConfig.class);
+                Object so = m.invoke(obj, paramsDto,warningEarlyConfig);
                 Errordto errordto = gson.fromJson(gson.toJson(so), Errordto.class);
                 //log.error("error>{}", gson.toJson(errordto));
                 if (errordto.isResult()) {

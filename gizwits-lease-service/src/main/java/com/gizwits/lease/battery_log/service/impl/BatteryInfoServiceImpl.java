@@ -60,7 +60,7 @@ public class BatteryInfoServiceImpl extends ServiceImpl<BatteryInfoDao, BatteryI
         dto.setCell_temp_2(infodto.getCell_temp_2());
         dto.setCell_temp_diff(infodto.getCell_temp_diff());
         dto.setMos_temp(infodto.getMos_temp());
-
+        dto.setCell_voltage_diff(infodto.getCell_voltage_diff());
         infodto = errMapsService.getBatteryError(dto, infodto);
 
         batteryInfoDao.insertInfo(tid, infodto);

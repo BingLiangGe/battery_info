@@ -2,9 +2,11 @@ package com.gizwits.lease.battery_log.service.impl;
 
 import com.gizwits.lease.battery_log.dto.BatteryParamsDto;
 import com.gizwits.lease.battery_log.dto.Errordto;
+import com.gizwits.lease.battery_log.entity.WarningEarlyConfig;
 import com.gizwits.lease.battery_log.service.BatteryDetectService;
 import com.gizwits.lease.util.CommonUtil;
 import com.gizwits.lease.util.TransformUtil;
+import com.google.gson.Gson;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -18,10 +20,11 @@ import java.util.Objects;
 public class BatteryDetectServiceImpl implements BatteryDetectService {
 
     private static Logger logger = LoggerFactory.getLogger(BatteryDetectServiceImpl.class);
+    private Gson gson = new Gson();
 
     //1. 电池进水
     @Override
-    public Errordto check_error_WATERED(BatteryParamsDto batteryParamsDto) {
+    public Errordto check_error_WATERED(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
         //判断标准参考
         Integer SPEC_ENV_HUMIDITY = 70;       //湿度大于百分比
         Integer env_humidity = 0;//初始默认上报数值
@@ -37,17 +40,19 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
 
     //2. 电池温度判断
     @Override
-    public Errordto check_error_CELL_TEMP(BatteryParamsDto batteryParamsDto) {
+    public Errordto check_error_CELL_TEMP(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
         //logger.info("检查电池温度");
         //判断标准参考
         Integer SPEC_ENV_HUMIDITY = 55;       //温度度大于数值
         Integer env_humidity = 0;//初始默认上报数值
+        if (!CommonUtil.isNullOrEmpty(earlyConfig)) {
+            SPEC_ENV_HUMIDITY = earlyConfig.getNumber().intValue();
+        }
         boolean result = false;
         if (Objects.nonNull(batteryParamsDto.getCell_temp_1()) && Objects.nonNull(batteryParamsDto.getCell_temp_2())) {
             env_humidity = batteryParamsDto.getCell_temp_1();
             if (batteryParamsDto.getCell_temp_1().equals(batteryParamsDto.getCell_temp_2())) {
                 env_humidity = batteryParamsDto.getCell_temp_1();
-                ;
             } else if (batteryParamsDto.getCell_temp_1() > batteryParamsDto.getCell_temp_2()) {
                 env_humidity = batteryParamsDto.getCell_temp_1();
             } else {
@@ -59,10 +64,27 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
         }
         return new Errordto(result, env_humidity.toString(), "电池温度过高：" + env_humidity);
     }
+    //压差
+    @Override
+    public Errordto check_error_CELL_VOLTAGE_DIFF(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
+        Integer SPEC_ENV_HUMIDITY = 50;       //压差大于数值
+        Integer env_humidity = 0;//初始默认上报数值
+        if (!CommonUtil.isNullOrEmpty(earlyConfig)) {
+            SPEC_ENV_HUMIDITY = earlyConfig.getNumber().intValue();
+        }
+        boolean result = false;
+        if (Objects.nonNull(batteryParamsDto.getCell_voltage_diff())) {
+            env_humidity = batteryParamsDto.getCell_voltage_diff();
+            if (env_humidity > SPEC_ENV_HUMIDITY) {
+                result = true;
+            }
+        }
+        return new Errordto(result, env_humidity.toString(), "电池电芯压差：" + env_humidity);
+    }
 
     //3. BMS硬件错误
     @Override
-    public Errordto check_error_BMS(BatteryParamsDto batteryParamsDto) {
+    public Errordto check_error_BMS(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
         String errdesc = "BMS硬件错误";
         boolean result = false;
         if (!CommonUtil.isNullOrEmpty(batteryParamsDto.getBms_error_status())) {
@@ -171,7 +193,8 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     }
 
     //4-pre:  单独检测是否有充电MOS管错误(给 【check_error_LINE_B:记录排线不良】 提供条件)
-    public Errordto check_MOS_Error(BatteryParamsDto batteryParamsDto) {
+    @Override
+    public Errordto check_MOS_Error(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
         //logger.info("单独检测是否有充电MOS管错误");
         boolean result = false;
         String s_binary = null;
@@ -191,7 +214,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
 
     //4. 记录排线不良
     @Override
-    public Errordto check_error_LINE_B(BatteryParamsDto batteryParamsDto) {
+    public Errordto check_error_LINE_B(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
         //logger.info("检查记录排线不良");
         //logger.info("ocv diff:"+getOCVDiff(batteryParamsDto));
         String errdesc = null;
@@ -199,11 +222,13 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
 
         //判断标准
         Integer SPEC_MAX_CELL_VOLTAGE = 4300;
-
+        if (!CommonUtil.isNullOrEmpty(earlyConfig)) {
+            SPEC_MAX_CELL_VOLTAGE = earlyConfig.getNumber().intValue();
+        }
         //第1种情况
         if (batteryParamsDto.getBms_error_status() != null
                 && batteryParamsDto.getMax_cell_voltage() != null) {
-            Errordto errordto = check_MOS_Error(batteryParamsDto);
+            Errordto errordto = check_MOS_Error(batteryParamsDto,earlyConfig);
             errdesc = errordto.getErrDesc();
             boolean mos_fail = errordto.isResult();
             //logger.info("!mos_fail:" + !mos_fail);
@@ -223,10 +248,13 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
 
     //5. 在线排线不良
     @Override
-    public Errordto check_error_LINE_A(BatteryParamsDto batteryParamsDto) {
+    public Errordto check_error_LINE_A(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
         //logger.info("检查在线排线不良");
         boolean result = false;
         Integer SPEC_MARGIN_VALUE = 300;
+        if (!CommonUtil.isNullOrEmpty(earlyConfig)) {
+            SPEC_MARGIN_VALUE = earlyConfig.getNumber().intValue();
+        }
         String reportNumber = "0";
         List<Integer> cell_voltage_array = getCellVoltageList(batteryParamsDto);
         //这里首先判断串数是否正确
@@ -301,7 +329,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
 
     //6. 电池电芯不良
     @Override
-    public Errordto check_error_BATTERY_CELL_A(BatteryParamsDto batteryParamsDto) {
+    public Errordto check_error_BATTERY_CELL_A(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
         //logger.info("检查电池电芯不良");
         boolean result = false;
         String reportNumber="";
@@ -309,7 +337,9 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
         Integer SPEC_LEAST_CELL_VOLTAGE = 30;
         Integer SPEC_AVERAGE_CELL_VOLTAGE = 3000;
         Integer SPEC_MIN_CELL_VOLTAGE = 2400;//2019-6-11 从 1800 改为2400 1.8v->2.4v
-
+        if (!CommonUtil.isNullOrEmpty(earlyConfig)) {
+            //SPEC_MIN_CELL_VOLTAGE = earlyConfig.getNumber().intValue();
+        }
         Integer SPEC_DETA_SOC = 15;  //2019.04.15 从9%改为15%
 
 
@@ -365,13 +395,15 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
 
     //7. 电池耗电过度
     @Override
-    public Errordto check_error_BATTERY_LOST(BatteryParamsDto batteryParamsDto) {
+    public Errordto check_error_BATTERY_LOST(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
         //logger.info("检查电池耗电过度");
         boolean result = false;
 
         //参考标准
         Integer SPEC_MIN_CELL_VOLTAGE_LOST = 2400;//2019-6-11 从 1800 改为2400 1.8v->2.4v
-
+        if (!CommonUtil.isNullOrEmpty(earlyConfig)) {
+            //SPEC_MIN_CELL_VOLTAGE_LOST = earlyConfig.getNumber().intValue();
+        }
         List<Integer> cell_voltage_array_param = getCellVoltageList(batteryParamsDto);
         Integer min_cell_voltage =0;
         if(cell_voltage_array_param.size()>0) {
@@ -386,12 +418,14 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
 
     //8. 电芯不均衡
     @Override
-    public Errordto check_error_BATTERY_BALANCE(BatteryParamsDto batteryParamsDto) {
+    public Errordto check_error_BATTERY_BALANCE(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
         boolean result = false;
         //logger.info("检查电芯不均衡");
         //参考标准
         Integer SPEC_DETA_SOC_BALANCE = 13;  //2019.04.15 从5%改为13%
-
+        if (!CommonUtil.isNullOrEmpty(earlyConfig)) {
+            //SPEC_DETA_SOC_BALANCE = earlyConfig.getNumber().intValue();
+        }
         Integer ocv_diff = getOCVDiff(batteryParamsDto);
         if (ocv_diff > SPEC_DETA_SOC_BALANCE) {
             result = true;
@@ -402,7 +436,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
 
     //9. 电容比例错误
     @Override
-    public Errordto check_error_ratedCap(BatteryParamsDto batteryParamsDto) {
+    public Errordto check_error_ratedCap(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
         //logger.info("检查电容比例错误");
         return new Errordto(false, null, "电容比例错误");
     }

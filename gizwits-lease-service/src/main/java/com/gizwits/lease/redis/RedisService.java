@@ -44,9 +44,10 @@ public class RedisService {
     private GizwitsBootConfig gizwitsBootConfig;
 
     private static final Logger logger = LoggerFactory.getLogger(RedisService.class);
-    private final static String CURRENT_LOGID = "CURRENT_LOGID";
-    private final static String CURRENT_MSGURL = "CURRENT_MSGURL";
-    private final static String CURRENT_BATTERY_ERRORMAPS = "CURRENT_BATTERY_ERRORMAPS";
+
+    private final static String WARNING_BATTERY_EARLY_LOGID = "CURRENT_LOGID";
+    private final static String WARNING_BATTERY_EARLY_MSGURL = "CURRENT_MSGURL";
+    private final static String WARNING_BATTERY_EARLY_ERRORMAPS = "CURRENT_BATTERY_ERRORMAPS";
 
     private static final int LOCK_AUTO_EXPIRE_TIME_SECOND = 40;
     private static final int LOCK_FORCE_CLEAR_TIME_MINUTE = 10;
@@ -105,7 +106,7 @@ public class RedisService {
     private final static String DMS_APP_USER_TOKEN = "DMS_QSHD_APP_USER_TOKEN";
     private final static String DMS_SYS_USER_TOKEN = "DMS_QSHD_SYS_USER_TOKEN";
 
-
+    private final static String WARNING_BATTERY_EARLY_CONFIG = "WARNING_BATTERY_EARLY_CONFIG";
     /**
      * 手机验证码
      */
@@ -1395,13 +1396,13 @@ public class RedisService {
         if (StringUtils.isEmpty(logid)) {
             return;
         }
-        redisTemplate.opsForValue().set(CURRENT_LOGID, logid);
+        redisTemplate.opsForValue().set(WARNING_BATTERY_EARLY_LOGID, logid);
     }
     public void deleteLogID() {
-        redisTemplate.delete(CURRENT_LOGID);
+        redisTemplate.delete(WARNING_BATTERY_EARLY_LOGID);
     }
     public long getLogID() {
-        Object result = redisTemplate.opsForValue().get(CURRENT_LOGID);
+        Object result = redisTemplate.opsForValue().get(WARNING_BATTERY_EARLY_LOGID);
         if (StringUtils.isEmpty(result)) {
             return 0;
         }
@@ -1412,15 +1413,15 @@ public class RedisService {
         if (StringUtils.isEmpty(url)) {
             return;
         }
-        redisTemplate.opsForValue().set(CURRENT_MSGURL, url);
+        redisTemplate.opsForValue().set(WARNING_BATTERY_EARLY_MSGURL, url);
     }
     public void deleteSendMsgUrl() {
-        redisTemplate.delete(CURRENT_MSGURL);
+        redisTemplate.delete(WARNING_BATTERY_EARLY_MSGURL);
     }
     public String getSendMsgUrl() {
-        Object result = redisTemplate.opsForValue().get(CURRENT_MSGURL);
+        Object result = redisTemplate.opsForValue().get(WARNING_BATTERY_EARLY_MSGURL);
         if (StringUtils.isEmpty(result)) {
-//            String url ="https://dms.qishilidian.com/dms/batteryWarning/warningInfoMsgBattery";
+            //String url ="https://dms.qishilidian.com/dms/batteryWarning/warningInfoMsgBattery";
             String url ="https://dms.qishilidian.com/dms/batteryWarning/warningInfoMsgBattery";
             cacheSendMsgUrl(url);
             return url;
@@ -1429,14 +1430,43 @@ public class RedisService {
     }
     /**********************缓存错误列表，避免每次都查询，每小时重新更新一次************/
     public void cacheBatteryErrorMap(String list) {
-        redisTemplate.opsForValue().set(CURRENT_BATTERY_ERRORMAPS, list, 600L, TimeUnit.SECONDS);
+        redisTemplate.opsForValue().set(WARNING_BATTERY_EARLY_ERRORMAPS, list, 600L, TimeUnit.SECONDS);
     }
 
     public String getBatteryErrorMap() {
-        Object result = redisTemplate.opsForValue().get(CURRENT_BATTERY_ERRORMAPS );
+        Object result = redisTemplate.opsForValue().get(WARNING_BATTERY_EARLY_ERRORMAPS );
         if (StringUtils.isEmpty(result)) {
             return null;
         }
         return result.toString();
+    }
+    /**********************电池预警配置同步缓存************/
+    public void cacheWarningEarlyCofig(String key,String jsonObject) {
+        if(Objects.isNull(key) || Objects.isNull(jsonObject)){
+            return;
+        }
+        redisTemplate.opsForHash().put(WARNING_BATTERY_EARLY_CONFIG,key, jsonObject);
+    }
+    public boolean containWarningEarlyCofig(String key) {
+        if (StringUtils.isEmpty(key))
+            return false;
+        return redisTemplate.opsForHash().hasKey(WARNING_BATTERY_EARLY_CONFIG, key);
+    }
+    public boolean deleteWarningEarlyCofig(String key) {
+        if(!StringUtils.isEmpty(key)) {
+            if(containWarningEarlyCofig(key)) {
+                return Boolean.valueOf(redisTemplate.opsForHash().delete(WARNING_BATTERY_EARLY_CONFIG, key).toString());
+            }
+        }
+        return false;
+    }
+    public String getWarningEarlyCofig(String key) {
+        if (StringUtils.isEmpty(key)) {
+            return null;
+        }
+        if(containWarningEarlyCofig(key)) {
+            return redisTemplate.opsForHash().get(WARNING_BATTERY_EARLY_CONFIG, key).toString();
+        }
+        return null;
     }
 }

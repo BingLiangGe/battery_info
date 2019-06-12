@@ -32,4 +32,5 @@ public class BatteryParamsDto {
 
     private Integer mos_temp;//mos管温度
 
+    private Integer cell_voltage_diff;//电芯压差
 }

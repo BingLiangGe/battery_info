@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.warning.dao.WarningEarlyConfigDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.battery_log.entity.WarningEarlyConfig">
+        <id column="id" property="id"/>
+        <result column="ctime" property="ctime"/>
+        <result column="utime" property="utime"/>
+        <result column="warning_name" property="warningName"/>
+        <result column="type" property="type"/>
+        <result column="level" property="level"/>
+        <result column="parameter" property="parameter"/>
+        <result column="req" property="req"/>
+        <result column="number" property="number"/>
+        <result column="inform_user" property="informUser"/>
+        <result column="inform_user_mobile" property="informUserMobile"/>
+        <result column="msg_form" property="msgForm"/>
+        <result column="msg_url" property="msgUrl"/>
+        <result column="msg_count" property="msgCount"/>
+        <result column="msg_is_complet" property="msgIsComplet"/>
+        <result column="msg_untreated" property="msgUntreated"/>
+        <result column="lockout" property="lockout"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+
+</mapper>
