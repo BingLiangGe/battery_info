@@ -120,7 +120,7 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
         }
         /** 封装预警内容 **/
         BatteryInfoMsgdto batteryInfoMsgdto = new BatteryInfoMsgdto();
-        batteryInfoMsgdto.setWarningName(maps.getErrDesc());//告警名称
+        batteryInfoMsgdto.setParameter(maps.getFuncName());//告警名称
         batteryInfoMsgdto.setWarningType(1);//错误类型
         batteryInfoMsgdto.setErrCode(maps.getErrCode());
         batteryInfoMsgdto.setCtime(new Date(infodto.getTs() * 1000));

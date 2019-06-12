@@ -12,9 +12,9 @@ import java.util.Date;
 @Data
 public class BatteryInfoMsgdto {
 	/**
-	 * 预警名称
+	 * 预警标识
 	 */
-	private String warningName;
+	private String parameter;
 	/**
 	 * 预警类型，内置：1.硬件故障、2.软件故障
 	 */
