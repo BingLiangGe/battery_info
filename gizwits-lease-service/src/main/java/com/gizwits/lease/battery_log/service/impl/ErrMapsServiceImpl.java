@@ -26,10 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.lang.reflect.Array;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
-import java.lang.reflect.Type;
+import java.lang.reflect.*;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -101,7 +98,10 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
             } catch (NoSuchMethodException ex) {
                 log.error("没有这样的方法异常：" + ex.getMessage());
                 ex.printStackTrace();
-            } catch (Exception ex) {
+            }catch (InvocationTargetException ex){
+                log.error("内部未被捕获的异常：" + ex.getMessage());
+                ex.printStackTrace();
+            }catch (Exception ex) {
                 log.error("解析电池预警异常：" + ex.getMessage());
                 ex.printStackTrace();
             }

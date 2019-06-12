@@ -378,7 +378,6 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
             }
         }
 
-
         //第2种情况
         if (!result) {
             Integer ocv_diff = getOCVDiff(batteryParamsDto);
@@ -388,7 +387,6 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
                 return new Errordto(result, ocv_diff.toString(), "电池电芯不良(第2种情况)");
             }
         }
-
 
         return new Errordto(result, reportNumber, "电池电芯不良");
     }
