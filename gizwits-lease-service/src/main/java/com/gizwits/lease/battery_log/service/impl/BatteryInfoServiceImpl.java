@@ -15,8 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -49,6 +47,8 @@ public class BatteryInfoServiceImpl extends ServiceImpl<BatteryInfoDao, BatteryI
         Integer cycle_count = infodto.getCycle_count();  //循环次数（如果有），用来计算保修级别
         List<Integer> ocv_list = getOcvlist(infodto);
         String cell_voltage_list = getcellVoltageList(infodto);
+        dto.setSoc(infodto.getSoc());//电量
+        dto.setPack_voltage(infodto.getPack_voltage());//总包电压
         dto.setOcv_list(ocv_list);
         dto.setCell_voltage_list(cell_voltage_list);
         dto.setChuanshu(chuanshu);

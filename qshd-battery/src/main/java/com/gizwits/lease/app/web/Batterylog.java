@@ -94,7 +94,7 @@ public class Batterylog extends BaseController {
         return (int)tid;
     }
 
-         public synchronized long getLogID() {
+    public synchronized long getLogID() {
         //long logid = redisService.getLogID();
         //logger.warn("getand:" + count.get()+" logid:"+logid);
         if (logid == 0) {

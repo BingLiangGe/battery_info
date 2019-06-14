@@ -67,19 +67,38 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
     //压差
     @Override
     public Errordto check_error_CELL_VOLTAGE_DIFF(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
+        /**
+         *    压差预警修正逻辑：
+         *   {soc >= 95%   OR   电池包总电压 >=53.5V}  AND   {压差 > 50mV}   AND    {单节最高电压 > 4.2V}
+         */
         Integer SPEC_ENV_HUMIDITY = 50;       //压差大于数值
+        Integer SPEC_ENV_SOC = 95;    //电量大于95%
+        Integer SPEC_ENV_PACK_VOLTAGE = 53500;       //总包电压大于53.50
+        Integer SPEC_ENV_MAX_CELL_VOLTAGE = 4200;    //单节最高电压
+        List<Integer> cell_voltage = getCellVoltageList(batteryParamsDto);
+
         Integer env_humidity = 0;//初始默认上报数值
         if (!CommonUtil.isNullOrEmpty(earlyConfig)) {
             SPEC_ENV_HUMIDITY = earlyConfig.getNumber().intValue();
         }
         boolean result = false;
-        if (Objects.nonNull(batteryParamsDto.getCell_voltage_diff())) {
-            env_humidity = batteryParamsDto.getCell_voltage_diff();
-            if (env_humidity > SPEC_ENV_HUMIDITY) {
-                result = true;
+        if (Objects.nonNull(batteryParamsDto.getPack_voltage()) && Objects.nonNull(batteryParamsDto.getSoc())
+                && Objects.nonNull(batteryParamsDto.getCell_voltage_diff()) && cell_voltage.size() > 0) {
+            //计算单节电压最高
+            Integer max_cell_voltage = Collections.max(cell_voltage);//取最大
+            if (batteryParamsDto.getSoc() >= SPEC_ENV_SOC || batteryParamsDto.getPack_voltage() >= SPEC_ENV_PACK_VOLTAGE) {
+                //soc >= 95%   OR   电池包总电压 >=53.5V
+                env_humidity = batteryParamsDto.getCell_voltage_diff();
+                if (env_humidity > SPEC_ENV_HUMIDITY && max_cell_voltage > SPEC_ENV_MAX_CELL_VOLTAGE) {
+                    //压差 > 50mV}   AND    {单节最高电压 > 4.2V
+                    result = true;
+                    return new Errordto(result, env_humidity.toString(), "电池电芯压差：" + env_humidity + "毫伏 soc:"
+                            + batteryParamsDto.getSoc() + " 总包电压：" + batteryParamsDto.getPack_voltage() + "单节最高电压：" + max_cell_voltage + "毫伏");
+                }
             }
         }
-        return new Errordto(result, env_humidity.toString(), "电池电芯压差：" + env_humidity);
+
+        return new Errordto(result, env_humidity.toString(), "电池电芯压差：");
     }
 
     //3. BMS硬件错误
@@ -273,7 +292,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
         //List<Integer> cell_voltage_array_temp = cell_voltage_array;
         //正确的写法是:
         List<Integer> cell_voltage_array_temp = new ArrayList<>();
-        if(cell_voltage_array_temp.size()>0){
+        if (cell_voltage_array.size() > 0) {
             cell_voltage_array_temp.addAll(0, cell_voltage_array);
 
             Collections.sort(cell_voltage_array);//默认排序(从小到大)

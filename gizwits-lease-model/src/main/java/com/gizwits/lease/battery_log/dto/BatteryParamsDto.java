@@ -20,6 +20,9 @@ public class BatteryParamsDto {
     private Integer env_humidity;       // 环境湿度
     private Integer max_cell_voltage;   // 最大电压
 
+    private Integer pack_voltage; //电池包电压(单位毫伏)
+    private Integer soc;//电量
+
     private Integer user; //app用户id
 
     private Integer chuanshu;// 电芯串数
