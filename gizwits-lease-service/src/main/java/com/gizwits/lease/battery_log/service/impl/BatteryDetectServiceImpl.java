@@ -73,8 +73,8 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
          */
         Integer SPEC_ENV_HUMIDITY = 50;       //压差大于数值
         Integer SPEC_ENV_SOC = 95;    //电量大于95%
-        Integer SPEC_ENV_PACK_VOLTAGE = 53500;       //总包电压大于53.50
-        Integer SPEC_ENV_MAX_CELL_VOLTAGE = 4200;    //单节最高电压
+        Integer SPEC_ENV_PACK_VOLTAGE = 539000;       //总包电压大于53.90
+        Integer SPEC_ENV_MAX_CELL_VOLTAGE = 4250;    //单节最高电压
         List<Integer> cell_voltage = getCellVoltageList(batteryParamsDto);
 
         Integer env_humidity = 0;//初始默认上报数值
@@ -87,13 +87,18 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
             //计算单节电压最高
             Integer max_cell_voltage = Collections.max(cell_voltage);//取最大
             if (batteryParamsDto.getSoc() >= SPEC_ENV_SOC || batteryParamsDto.getPack_voltage() >= SPEC_ENV_PACK_VOLTAGE) {
-                //soc >= 95%   OR   电池包总电压 >=53.5V
+                //soc >= 95%   OR   电池包总电压 >=53.9V
                 env_humidity = batteryParamsDto.getCell_voltage_diff();
                 if (env_humidity > SPEC_ENV_HUMIDITY && max_cell_voltage > SPEC_ENV_MAX_CELL_VOLTAGE) {
-                    //压差 > 50mV}   AND    {单节最高电压 > 4.2V
+                    //压差 > 50mV}   AND    {单节最高电压 > 4.25V
+                    Errordto errordto = check_error_BMS(batteryParamsDto,earlyConfig);
                     result = true;
+                    String errBms ="";
+                    if(errordto.isResult()){
+                        errBms = errordto.getErrDesc();
+                    }
                     return new Errordto(result, env_humidity.toString(), "电池电芯压差：" + env_humidity + "毫伏 soc:"
-                            + batteryParamsDto.getSoc() + " 总包电压：" + batteryParamsDto.getPack_voltage() + "单节最高电压：" + max_cell_voltage + "毫伏");
+                            + batteryParamsDto.getSoc() + " 总包电压：" + batteryParamsDto.getPack_voltage() + "单节最高电压：" + max_cell_voltage + "毫伏 "+errBms);
                 }
             }
         }
@@ -112,8 +117,8 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
             String status = batteryParamsDto.getBms_error_status();
             //logger.info("bms error status:" + status);
             String s_binary = TransformUtil.hexString2binaryString(CommonUtil.intToHex32(Integer.parseInt(status)));
-            //logger.info("s_binary:"+s_binary);
-            /*logger.info("标志位:【Byte0-Bit0 保护IC出错】=>:" + s_binary.substring(31, 32));     //判断01
+            /*logger.info("s_binary:"+s_binary);
+            logger.info("标志位:【Byte0-Bit0 保护IC出错】=>:" + s_binary.substring(31, 32));     //判断01
             logger.info("标志位:【Byte0-Bit1 电芯掉线】=>:" + s_binary.substring(30, 31));
             logger.info("标志位:【Byte0-Bit2 电芯不平衡】=>:" + s_binary.substring(29, 30));
             logger.info("标志位:【Byte0-Bit3 计量出错】=>:" + s_binary.substring(28, 29));
