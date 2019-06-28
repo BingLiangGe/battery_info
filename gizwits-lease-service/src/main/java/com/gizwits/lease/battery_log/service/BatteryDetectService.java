@@ -14,7 +14,8 @@ public interface BatteryDetectService {
     Errordto check_error_CELL_TEMP(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig);
     //2、压差
     Errordto check_error_CELL_VOLTAGE_DIFF(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig);
-
+    //2. 电池放电过度
+    Errordto check_error_BATTERY_DISCHARGE_ABNORMAL(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig);
     //3. BMS硬件错误
     Errordto check_error_BMS(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig);
 

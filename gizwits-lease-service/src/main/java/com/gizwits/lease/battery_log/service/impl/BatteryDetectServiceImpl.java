@@ -64,7 +64,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
         }
         return new Errordto(result, env_humidity.toString(), "电池温度过高：" + env_humidity);
     }
-    //压差
+    //压差（实际为电池排线不良）
     @Override
     public Errordto check_error_CELL_VOLTAGE_DIFF(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
         /**
@@ -105,7 +105,30 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
 
         return new Errordto(result, env_humidity.toString(), "电池电芯压差：");
     }
+    //2. 电池放电过度（电池在单元仓中，过度放电，不充电）
+    @Override
+    public Errordto check_error_BATTERY_DISCHARGE_ABNORMAL(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig){
+        //logger.info("电池放电过度");
+        boolean result = false;
 
+        //参考标准
+        Integer SPEC_MIN_CELL_VOLTAGE_LOST = 2400;//判断单节电芯电压低于2.0v
+        if (!CommonUtil.isNullOrEmpty(earlyConfig)) {
+            SPEC_MIN_CELL_VOLTAGE_LOST = earlyConfig.getNumber().intValue();
+        }
+        List<Integer> cell_voltage_array_param = getCellVoltageSingleList(batteryParamsDto,SPEC_MIN_CELL_VOLTAGE_LOST);
+
+        if(cell_voltage_array_param.size()>2) {
+            Errordto errordto = check_error_BMS(batteryParamsDto,earlyConfig);
+            result = true;
+            String errBms ="";
+            if(errordto.isResult()){
+                errBms = errordto.getErrDesc();
+            }
+            return new Errordto(result, String.valueOf(cell_voltage_array_param.size()), "有2节及2节以上电芯放电过度" +errBms);
+        }
+        return new Errordto(result, String.valueOf(cell_voltage_array_param.size()), "有2节及2节以上电芯放电过度");
+    }
     //3. BMS硬件错误
     @Override
     public Errordto check_error_BMS(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
@@ -480,6 +503,27 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
         return cell_voltage_array;
     }
 
+    /**
+     * 检查过度放电
+     * @param batteryParamsDto
+     * @param minCell
+     * @return
+     */
+    private List<Integer> getCellVoltageSingleList(BatteryParamsDto batteryParamsDto,Integer minCell) {
+        //logger.info("检查过度放电");
+        List<Integer> cell_voltage_array = new ArrayList<Integer>();
+        if(!CommonUtil.isNullOrEmpty(batteryParamsDto.getCell_voltage_list())){
+            String[] cell_voltage_list = batteryParamsDto.getCell_voltage_list().trim().split(",");
+            for (String s : cell_voltage_list) {
+                Integer it = Integer.parseInt(s);
+                if (it < minCell) {
+                    cell_voltage_array.add(Integer.parseInt(s));
+                }
+            }
+        }
+
+        return cell_voltage_array;
+    }
     //获取OCV值
     private Integer getOCVValue(List<Integer> ocvList, Integer cellVoltage) {
 
