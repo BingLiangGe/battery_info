@@ -117,17 +117,18 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
             SPEC_MIN_CELL_VOLTAGE_LOST = earlyConfig.getNumber().intValue();
         }
         List<Integer> cell_voltage_array_param = getCellVoltageSingleList(batteryParamsDto,SPEC_MIN_CELL_VOLTAGE_LOST);
-
+        Integer min_cell_voltage =0;
         if(cell_voltage_array_param.size()>2) {
+            min_cell_voltage = Collections.min(cell_voltage_array_param);
             Errordto errordto = check_error_BMS(batteryParamsDto,earlyConfig);
             result = true;
             String errBms ="";
             if(errordto.isResult()){
                 errBms = errordto.getErrDesc();
             }
-            return new Errordto(result, String.valueOf(cell_voltage_array_param.size()), "有2节及2节以上电芯放电过度" +errBms);
+            return new Errordto(result, min_cell_voltage.toString(), "有2节及2节以上电芯放电过度" +errBms);
         }
-        return new Errordto(result, String.valueOf(cell_voltage_array_param.size()), "有2节及2节以上电芯放电过度");
+        return new Errordto(result, min_cell_voltage.toString(), "有2节及2节以上电芯放电过度");
     }
     //3. BMS硬件错误
     @Override
