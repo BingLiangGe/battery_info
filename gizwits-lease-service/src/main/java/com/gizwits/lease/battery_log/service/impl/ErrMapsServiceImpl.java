@@ -138,7 +138,7 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
         batteryInfoMsgdto.setCauses(errordto.getErrDesc());
         batteryInfoMsgdto.setBatteryInfo(batteryInfo);
 
-        String msg = gson.toJson(batteryInfoMsgdto);
+        String msg = JSONObject.toJSONString(batteryInfoMsgdto);
         try {
             HttpUtils.sendPushMes(url, msg);
         } catch (Exception ex) {
