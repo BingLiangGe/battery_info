@@ -82,16 +82,21 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
                     warningEarlyConfig = gson.fromJson(config, WarningEarlyConfig.class);
                 }
                 Method m = cls.getMethod(maps.getFuncName(), BatteryParamsDto.class,WarningEarlyConfig.class);
-                Object so = m.invoke(obj, paramsDto,warningEarlyConfig);
-                Errordto errordto = gson.fromJson(gson.toJson(so), Errordto.class);
-                //log.error("error>{}", gson.toJson(errordto));
-                if (errordto.isResult()) {
-                    isWarning = 1;
-                    batteryInfodto.setWarning(isWarning);
-                    //跳出循环
-                    sendToMsgDMS(maps, batteryInfodto, errordto);
-                    //break;
+                if (!CommonUtil.isNullOrEmpty(warningEarlyConfig)) {
+                    Object so = m.invoke(obj, paramsDto,warningEarlyConfig);
+                    Errordto errordto = gson.fromJson(gson.toJson(so), Errordto.class);
+                    //log.error("error>{}", gson.toJson(errordto));
+                    if (errordto.isResult()) {
+                        isWarning = 1;
+                        batteryInfodto.setWarning(isWarning);
+                        //跳出循环
+                        sendToMsgDMS(maps, batteryInfodto, errordto);
+                        //break;
+                    }
+                }else{
+                    log.error("未找到对应的预警配置：{},{}",config,maps.getFuncName());
                 }
+
             } catch (ClassNotFoundException ex) {
                 log.error("无法找到指定的类异常：" + ex.getMessage());
                 ex.printStackTrace();
@@ -113,6 +118,8 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
     @Async(value = "threadPoolTaskExecutor")
     public void sendToMsgDMS(ErrMaps maps, BatteryInfodto infodto, Errordto errordto) {
         String url = redisService.getSendMsgUrl();
+        //String url ="https://dms.qishilidian.com/dms/batteryWarning/warningInfoMsgBattery";
+        //String url ="http://localhost:8086/dms/batteryWarning/warningInfoMsgBattery";
         log.warn("发送告警:{},条码：{},TS:{},logId:{},err:{},msgURL:{}", maps.getErrDesc(), infodto.getSn(), infodto.getTs(),infodto.getLogid(),errordto.getErrDesc(),url);
         if(Objects.isNull(url)){
             log.error("没有推送url");
