@@ -236,7 +236,7 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
                 result = true;
             }
         }
-        logger.info(errdesc);
+        //logger.info(errdesc);
         return new Errordto(result, batteryParamsDto.getBms_error_status(), errdesc);
     }
 
@@ -306,7 +306,6 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
                 result = true;
             }
         }
-        logger.info(errdesc);
         return new Errordto(result, batteryParamsDto.getBms_error_status(), errdesc);
     }
 
@@ -376,7 +375,6 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
                 result = true;
             }
         }
-        logger.info(errdesc);
         return new Errordto(result, batteryParamsDto.getBms_error_status(), errdesc);
     }
 
