@@ -1,5 +1,7 @@
 package com.gizwits.lease.battery_log.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.gizwits.boot.base.Constants;
 import lombok.Data;
 
 import java.util.Date;
@@ -26,6 +28,7 @@ public class BatteryInfoMsgdto {
 	/**
 	 * 创建时间，预警时间
 	 */
+	@JsonFormat(pattern = Constants.DEFAULT_DATE_PATTERN, timezone = "GMT+8")
 	private Date ctime;
 	/**
 	 * 上报数值

@@ -18,6 +18,10 @@ public interface BatteryDetectService {
     Errordto check_error_BATTERY_DISCHARGE_ABNORMAL(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig);
     //3. BMS硬件错误
     Errordto check_error_BMS(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig);
+    //3-1. BMS硬件错误 放电mos错误
+    Errordto check_error_BMS_Fang(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig);
+    //3-2. BMS硬件错误，充电mos错误
+    Errordto check_error_BMS_Chong(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig);
 
     //4-pre:  单独检测是否有充电MOS管错误(给 【check_error_LINE_B:记录排线不良】 提供条件)
     Errordto check_MOS_Error(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig);

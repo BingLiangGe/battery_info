@@ -240,6 +240,146 @@ public class BatteryDetectServiceImpl implements BatteryDetectService {
         return new Errordto(result, batteryParamsDto.getBms_error_status(), errdesc);
     }
 
+    /**
+     * 3-1. BMS硬件错误 放电mos错误
+     * @param batteryParamsDto
+     * @param earlyConfig
+     * @return
+     */
+    @Override
+    public Errordto check_error_BMS_Fang(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
+        String errdesc = "BMS硬件错误";
+        boolean result = false;
+        if (!CommonUtil.isNullOrEmpty(batteryParamsDto.getBms_error_status())) {
+
+            //CommonUtil.intToHex32(i)
+            String status = batteryParamsDto.getBms_error_status();
+            //logger.info("bms error status:" + status);
+            String s_binary = TransformUtil.hexString2binaryString(CommonUtil.intToHex32(Integer.parseInt(status)));
+
+            if (s_binary.substring(25, 26).equals("1")) {
+
+                if (s_binary.substring(31, 32).equals("1")) {
+                    logger.info("故障:保护IC出错");
+                    errdesc += "[保护IC出错]";
+                }
+                if (s_binary.substring(30, 31).equals("1")) {
+                    logger.info("故障:电芯掉线");
+                    errdesc += "[电芯掉线]";
+                }
+                if (s_binary.substring(25, 26).equals("1")) {
+                    logger.info("故障:放电MOS损坏");
+                    errdesc += "[放电MOS损坏]";
+                }
+                if (s_binary.substring(24, 25).equals("1")) {
+                    logger.info("故障:充电MOS损坏");
+                    errdesc += "[充电MOS损坏]";
+                }
+                if (s_binary.substring(23, 24).equals("1")) {
+                    logger.info("故障:过充错误");
+                    errdesc += "[过充错误]";
+                }
+                if (s_binary.substring(22, 23).equals("1")) {
+                    logger.info("故障:初级过放");
+                    errdesc += "[初级过放]";
+                }
+                if (s_binary.substring(20, 21).equals("1")) {
+                    logger.info("故障:初级过流");
+                    errdesc += "[初级过流]";
+                }
+                if (s_binary.substring(18, 19).equals("1")) {
+                    logger.info("故障:充电过流");
+                    errdesc += "[充电过流]";
+                }
+                if (s_binary.substring(5, 6).equals("1")) {
+                    logger.info("故障:放电保险损坏");
+                    errdesc += "[放电保险损坏]";
+                }
+                if (s_binary.substring(4, 5).equals("1")) {
+                    logger.info("故障:充电保险损坏");
+                    errdesc += "[充电保险损坏]";
+                }
+                if (s_binary.substring(0, 1).equals("1")) {
+                    logger.info("故障:跌落故障");
+                    errdesc += "[跌落故障]";
+                }
+                result = true;
+            }
+        }
+        logger.info(errdesc);
+        return new Errordto(result, batteryParamsDto.getBms_error_status(), errdesc);
+    }
+
+    /**
+     * 3-2. BMS硬件错误，充电mos错误
+     * @param batteryParamsDto
+     * @param earlyConfig
+     * @return
+     */
+    @Override
+    public Errordto check_error_BMS_Chong(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
+        String errdesc = "BMS硬件错误";
+        boolean result = false;
+        if (!CommonUtil.isNullOrEmpty(batteryParamsDto.getBms_error_status())) {
+
+            //CommonUtil.intToHex32(i)
+            String status = batteryParamsDto.getBms_error_status();
+            //logger.info("bms error status:" + status);
+            String s_binary = TransformUtil.hexString2binaryString(CommonUtil.intToHex32(Integer.parseInt(status)));
+
+            if (s_binary.substring(24, 25).equals("1")) {
+
+                if (s_binary.substring(31, 32).equals("1")) {
+                    logger.info("故障:保护IC出错");
+                    errdesc += "[保护IC出错]";
+                }
+                if (s_binary.substring(30, 31).equals("1")) {
+                    logger.info("故障:电芯掉线");
+                    errdesc += "[电芯掉线]";
+                }
+                if (s_binary.substring(25, 26).equals("1")) {
+                    logger.info("故障:放电MOS损坏");
+                    errdesc += "[放电MOS损坏]";
+                }
+                if (s_binary.substring(24, 25).equals("1")) {
+                    logger.info("故障:充电MOS损坏");
+                    errdesc += "[充电MOS损坏]";
+                }
+                if (s_binary.substring(23, 24).equals("1")) {
+                    logger.info("故障:过充错误");
+                    errdesc += "[过充错误]";
+                }
+                if (s_binary.substring(22, 23).equals("1")) {
+                    logger.info("故障:初级过放");
+                    errdesc += "[初级过放]";
+                }
+                if (s_binary.substring(20, 21).equals("1")) {
+                    logger.info("故障:初级过流");
+                    errdesc += "[初级过流]";
+                }
+                if (s_binary.substring(18, 19).equals("1")) {
+                    logger.info("故障:充电过流");
+                    errdesc += "[充电过流]";
+                }
+                if (s_binary.substring(5, 6).equals("1")) {
+                    logger.info("故障:放电保险损坏");
+                    errdesc += "[放电保险损坏]";
+                }
+                if (s_binary.substring(4, 5).equals("1")) {
+                    logger.info("故障:充电保险损坏");
+                    errdesc += "[充电保险损坏]";
+                }
+                if (s_binary.substring(0, 1).equals("1")) {
+                    logger.info("故障:跌落故障");
+                    errdesc += "[跌落故障]";
+                }
+                result = true;
+            }
+        }
+        logger.info(errdesc);
+        return new Errordto(result, batteryParamsDto.getBms_error_status(), errdesc);
+    }
+
     //4-pre:  单独检测是否有充电MOS管错误(给 【check_error_LINE_B:记录排线不良】 提供条件)
     @Override
     public Errordto check_MOS_Error(BatteryParamsDto batteryParamsDto, WarningEarlyConfig earlyConfig) {
