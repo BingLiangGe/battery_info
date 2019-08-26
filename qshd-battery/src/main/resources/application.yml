@@ -4,6 +4,10 @@ spring:
     active: dev
 
 
+micro:
+  service:
+    name: "电池日志采集"
+
 #========Mybatis-plus配置==========
 mybatis-plus:
   mapper-locations: classpath*:/mapper/*Mapper.xml
