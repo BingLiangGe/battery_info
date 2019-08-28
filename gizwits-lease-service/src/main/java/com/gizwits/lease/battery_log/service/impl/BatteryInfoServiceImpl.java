@@ -41,7 +41,7 @@ public class BatteryInfoServiceImpl extends ServiceImpl<BatteryInfoDao, BatteryI
         BatteryParamsDto dto = new BatteryParamsDto();
         String sn = infodto.getSn();
         //BMS错误码
-        String bms_error_status = Objects.isNull(infodto.getBms_error_status()) ? "" : CommonUtil.intToHex16(infodto.getBms_error_status());
+        String bms_error_status = Objects.isNull(infodto.getBms_error_status()) ? "" : infodto.getBms_error_status().toString();
         //Integer env_humidity =infodto;       // 环境湿度
         Integer chuanshu = infodto.getChuanshu();// 电芯串数
         Integer cycle_count = infodto.getCycle_count();  //循环次数（如果有），用来计算保修级别

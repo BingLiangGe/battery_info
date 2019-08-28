@@ -99,16 +99,16 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
 
             } catch (ClassNotFoundException ex) {
                 log.error("无法找到指定的类异常：" + ex.getMessage());
-                ex.printStackTrace();
+                break;
             } catch (NoSuchMethodException ex) {
                 log.error("没有这样的方法异常：" + ex.getMessage());
-                ex.printStackTrace();
+                break;
             }catch (InvocationTargetException ex){
                 log.error("内部未被捕获的异常：" + ex.getMessage());
-                ex.printStackTrace();
+                break;
             }catch (Exception ex) {
                 log.error("解析电池预警异常：" + ex.getMessage());
-                ex.printStackTrace();
+                break;
             }
         }
 
