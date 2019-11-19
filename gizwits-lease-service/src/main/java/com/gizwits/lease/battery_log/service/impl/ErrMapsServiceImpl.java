@@ -148,7 +148,7 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
 
         String msg = JSONObject.toJSONString(batteryInfoMsgdto);
         try {
-            //HttpUtils.sendPushMes(url, msg);
+            HttpUtils.sendPushMes(url, msg);
         } catch (Exception ex) {
             log.error("HTTP发送警告错误：" + ex.getMessage());
         }
