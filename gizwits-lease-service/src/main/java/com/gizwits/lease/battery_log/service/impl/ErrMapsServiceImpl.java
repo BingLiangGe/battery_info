@@ -16,18 +16,15 @@ import com.baomidou.mybatisplus.service.impl.ServiceImpl;
 import com.gizwits.lease.redis.RedisService;
 import com.gizwits.lease.util.CommonUtil;
 import com.gizwits.lease.util.HttpUtils;
-import com.gizwits.lease.utils.http.JsonFormatStr;
 import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.lang.reflect.*;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -49,6 +46,10 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
     private BatteryDetectService batteryDetectService;
     @Autowired
     private RedisService redisService;
+
+    @Autowired
+    private KafkaTemplate<String, String> kafkaTemplate;
+
     private static Gson gson = new Gson();
     /**
      * 获取上报数据具体错误类型
@@ -147,10 +148,11 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
 
         String msg = JSONObject.toJSONString(batteryInfoMsgdto);
         try {
-            HttpUtils.sendPushMes(url, msg);
+            //HttpUtils.sendPushMes(url, msg);
         } catch (Exception ex) {
             log.error("HTTP发送警告错误：" + ex.getMessage());
         }
+        kafkaTemplate.send("CabinetBatteryWarningLog",JSONObject.toJSONString(batteryInfoMsgdto));
     }
 
     public BatteryInfo infoDtoToBatteryInfo(BatteryInfodto dto) {
