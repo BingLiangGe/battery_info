@@ -120,4 +120,6 @@ public class BatteryInfodto {
 	private Integer dtm_light_level;
 
 	private Integer created_at;
+	//铁塔外部条码
+	private String vsn;
 }

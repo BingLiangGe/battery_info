@@ -18,11 +18,12 @@ import org.junit.Test;
 public class BatterylogTest {
     @Test
     public void test(){
-        String num = CommonUtil.intToHex8(1286);
-        String s_binary = TransformUtil.hexString2binaryString(CommonUtil.intToHex32(Integer.parseInt(num)));
+        String num = CommonUtil.intToHex32(1286);
+        System.out.println("s_binary["+num+"]:");
+        /*String s_binary = TransformUtil.hexString2binaryString(CommonUtil.intToHex32(Integer.parseInt(num)));
         System.out.println("s_binary["+num+"]:"+s_binary);
         log2(s_binary);
-        log(s_binary);
+        log(s_binary);*/
     }
 
     private void log(String s_binary){

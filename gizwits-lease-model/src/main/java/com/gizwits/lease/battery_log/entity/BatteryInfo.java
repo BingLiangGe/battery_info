@@ -164,7 +164,8 @@ public class BatteryInfo extends Model<BatteryInfo> {
     private Integer dtmLightLevel;
     @TableField("created_at")
     private Integer createdAt;
-
+    //外部条码
+    private String vsn;
 
     public Integer getWarning() {
         return warning;
@@ -700,4 +701,11 @@ public class BatteryInfo extends Model<BatteryInfo> {
         return this.logid;
     }
 
+    public String getVsn() {
+        return vsn;
+    }
+
+    public void setVsn(String vsn) {
+        this.vsn = vsn;
+    }
 }

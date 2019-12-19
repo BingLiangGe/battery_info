@@ -82,7 +82,7 @@ public class Batterylog extends BaseController {
         try {
             Integer tid = getTid();
             logger.warn("插入告警日志：{}",infodto.getLogid());
-            kafkaTemplate.send("CabinetBatteryLog",JSONObject.toJSONString(infodto));
+            kafkaTemplate.send("CabinetBatteryWarningLog",JSONObject.toJSONString(infodto));
             batteryInfoService.saveBatteryinfo(tid,infodto);
         } catch (Exception ex) {
             logger.error("插入错误：" + ex.getMessage());

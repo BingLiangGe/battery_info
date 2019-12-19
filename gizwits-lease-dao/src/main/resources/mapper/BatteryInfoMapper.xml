@@ -68,6 +68,7 @@
 		<result column="dtm_temperature" property="dtmTemperature" />
 		<result column="dtm_light_level" property="dtmLightLevel" />
 		<result column="created_at" property="createdAt" />
+		<result column="vsn" property="vsn" />
 		<result column="warning" property="warning" />
 	</resultMap>
     <insert id="insertInfo">
@@ -80,7 +81,7 @@
 		  `cell_voltage_13`, `cell_voltage_14`, `cell_voltage_15`, `cell_voltage_16`, `cell_voltage_17`, `cell_voltage_18`, `cell_voltage_19`,
 		  `cell_voltage_20`, `cell_voltage_diff`, `ocv_diff`, `maxinum_charge_current`, `dis_charge_inf`, `max_dsg_current`, `max_chg_current`,
 		  `max_cell_voltage`, `min_cell_voltage`, `max_pack_temperature`, `min_pack_temperature`, `total_charged_capacity`, `dtm_idxx`,
-		  `dtm_temperature`, `dtm_light_level`, `created_at`, `warning`)
+		  `dtm_temperature`, `dtm_light_level`, `created_at`, `vsn`,  `warning`)
 		  VALUES (#{info.logid}, #{info.sn}, #{info.model}, #{info.cell_number}, #{info.chuanshu},  #{info.cus_number},  #{info.cus_fullname},  #{info.rated_cap}, #{info.added_cap},  #{info.added_mwatt},
 		   #{info.remaining_life}, #{info.ts}, #{info.cs}, #{info.idx}, #{info.data_version}, #{info.firmware_version}, #{info.bms_error_status}, #{info.pack_voltage}, #{info.pack_current},
 		   #{info.soc}, #{info.soh}, #{info.remaining_capacity}, #{info.fully_charged_capacity}, #{info.cycle_count},  #{info.cell_temp_1},  #{info.cell_temp_2},  #{info.cell_temp_diff},
@@ -89,7 +90,7 @@
 		   #{info.cell_voltage_13},#{info.cell_voltage_14},#{info.cell_voltage_15},#{info.cell_voltage_16},#{info.cell_voltage_17}, #{info.cell_voltage_18}, #{info.cell_voltage_19},
 		   #{info.cell_voltage_20}, #{info.cell_voltage_diff}, #{info.ocv_diff}, #{info.maxinum_charge_current}, #{info.dis_charge_inf},  #{info.max_dsg_current},  #{info.max_chg_current},
 		   #{info.max_cell_voltage}, #{info.min_cell_voltage},  #{info.max_pack_temperature}, #{info.min_pack_temperature}, #{info.total_charged_capacity},  #{info.dtm_idxx},
-		   #{info.dtm_temperature}, #{info.dtm_light_level}, #{info.created_at}, #{info.warning});
+		   #{info.dtm_temperature}, #{info.dtm_light_level}, #{info.created_at},#{info.vsn}, #{info.warning});
 
 	</insert>
 

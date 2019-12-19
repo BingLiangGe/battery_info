@@ -149,10 +149,10 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
         String msg = JSONObject.toJSONString(batteryInfoMsgdto);
         try {
             HttpUtils.sendPushMes(url, msg);
+            kafkaTemplate.send("CabinetBatteryWarningLog",JSONObject.toJSONString(batteryInfoMsgdto));
         } catch (Exception ex) {
             log.error("HTTP发送警告错误：" + ex.getMessage());
         }
-        kafkaTemplate.send("CabinetBatteryWarningLog",JSONObject.toJSONString(batteryInfoMsgdto));
     }
 
     public BatteryInfo infoDtoToBatteryInfo(BatteryInfodto dto) {
@@ -261,6 +261,9 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
         info.setDtmTemperature(dto.getDtm_temperature());
         info.setDtmLightLevel(dto.getDtm_light_level());
         info.setCreatedAt(dto.getCreated_at());
+        if (Objects.nonNull(dto.getVsn())) {
+            info.setVsn(dto.getVsn());
+        }
         return info;
     }
 }
