@@ -20,6 +20,14 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
+    <repositories>
+        <repository>
+            <id>qshd</id>
+            <name>QSHD Repo</name>
+            <url>http://47.112.105.40:8081/repository/qshd-release/</url>
+        </repository>
+    </repositories>
+
     <profiles>
         <profile>
             <id>dev</id>
@@ -51,6 +59,17 @@
     </profiles>
 
     <dependencies>
+        <dependency>
+            <groupId>com.qshd.util.kafka</groupId>
+            <artifactId>qshd-kafka</artifactId>
+            <version>1.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>logback-classic</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-tomcat</artifactId>
