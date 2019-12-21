@@ -76,7 +76,7 @@ spring:
   kafka:
     producer:
       bootstrap:
-        servers: 47.112.105.40:9092
+        servers: 172.18.215.231:9092,172.18.215.232:9092,172.18.215.233:9092
       retries: 0
       batch:
         size: 4096
@@ -176,7 +176,7 @@ spring:
       kafka:
         producer:
           bootstrap:
-            servers: 47.112.105.40:9092
+            servers: 172.18.215.231:9092,172.18.215.232:9092,172.18.215.233:9092
           retries: 0
           batch:
             size: 4096
