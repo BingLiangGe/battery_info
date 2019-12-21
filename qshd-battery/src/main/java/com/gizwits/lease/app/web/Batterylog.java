@@ -14,12 +14,13 @@ import com.gizwits.lease.battery_log.service.BatteryInfoService;
 import com.gizwits.lease.redis.RedisService;
 
 import com.google.gson.Gson;
+import com.qshd.util.kafka.QshdKafkaProducer;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
@@ -50,7 +51,12 @@ public class Batterylog extends BaseController {
     @Autowired
     private BatteryInfoService batteryInfoService;
     @Autowired
-    private KafkaTemplate<String, String> kafkaTemplate;
+    @Qualifier("cabinetBatteryLogProducer")
+    private QshdKafkaProducer cabinetBatteryLogProducer;
+
+    @Autowired
+    @Qualifier("cabinetBatteryWarningLogProducer")
+    private QshdKafkaProducer cabinetBatteryWarningLogProducer;
 
     @ApiOperation(value = "插入日志", notes = "插入日志",consumes = "application/json")
     @RequestMapping(value = "/savelog",method = RequestMethod.POST)
@@ -64,7 +70,7 @@ public class Batterylog extends BaseController {
         infodto.setLogid(logNum);
         try {
             Integer tid = getTid();
-            kafkaTemplate.send("CabinetBatteryLog",JSONObject.toJSONString(infodto));
+            cabinetBatteryLogProducer.send(JSONObject.toJSONString(infodto));
             batteryInfoService.saveBatteryinfo(tid,infodto);
         } catch (Exception ex) {
             logger.error("插入错误：" + ex.getMessage());
@@ -82,7 +88,7 @@ public class Batterylog extends BaseController {
         try {
             Integer tid = getTid();
             logger.warn("插入告警日志：{}",infodto.getLogid());
-            kafkaTemplate.send("CabinetBatteryWarningLog",JSONObject.toJSONString(infodto));
+            cabinetBatteryWarningLogProducer.send(JSONObject.toJSONString(infodto));
             batteryInfoService.saveBatteryinfo(tid,infodto);
         } catch (Exception ex) {
             logger.error("插入错误：" + ex.getMessage());

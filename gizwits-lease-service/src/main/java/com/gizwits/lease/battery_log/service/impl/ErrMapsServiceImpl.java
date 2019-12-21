@@ -18,9 +18,10 @@ import com.gizwits.lease.util.CommonUtil;
 import com.gizwits.lease.util.HttpUtils;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import com.qshd.util.kafka.QshdKafkaProducer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -48,7 +49,8 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
     private RedisService redisService;
 
     @Autowired
-    private KafkaTemplate<String, String> kafkaTemplate;
+    @Qualifier("cabinetBatteryWarningLogProducer")
+    private QshdKafkaProducer cabinetBatteryWarningLogProducer;
 
     private static Gson gson = new Gson();
     /**
@@ -149,7 +151,7 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
         String msg = JSONObject.toJSONString(batteryInfoMsgdto);
         try {
             HttpUtils.sendPushMes(url, msg);
-            kafkaTemplate.send("CabinetBatteryWarningLog",JSONObject.toJSONString(batteryInfoMsgdto));
+            cabinetBatteryWarningLogProducer.send(JSONObject.toJSONString(batteryInfoMsgdto));
         } catch (Exception ex) {
             log.error("HTTP发送警告错误：" + ex.getMessage());
         }

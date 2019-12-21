@@ -73,16 +73,9 @@ spring:
 #    username: root
 #    password: JCLJc3$8dI6#tB
 
-  kafka:
-    producer:
-      bootstrap:
-        servers: 172.18.215.231:9092,172.18.215.232:9092,172.18.215.233:9092
-      retries: 0
-      batch:
-        size: 4096
-      linger: 1
-      buffer:
-        memory: 4096
+  qshd:
+    kafka:
+      servers: 172.18.215.231:9092,172.18.215.232:9092,172.18.215.233:9092
 
 
 #应用端口配置check_error_BATTERY_CELL_A
@@ -115,16 +108,9 @@ gizwits:
 spring:
   profiles: uat
 
-  kafka:
-    producer:
-      bootstrap:
-        servers: 47.112.105.40:9092
-      retries: 0
-      batch:
-        size: 4096
-      linger: 1
-      buffer:
-        memory: 4096
+  qshd:
+    kafka:
+      servers: 47.112.105.40:9092
 
   redis:
     database: 0
@@ -173,16 +159,9 @@ gizwits:
 spring:
       profiles: prod
 
-      kafka:
-        producer:
-          bootstrap:
-            servers: 172.18.215.231:9092,172.18.215.232:9092,172.18.215.233:9092
-          retries: 0
-          batch:
-            size: 4096
-          linger: 1
-          buffer:
-            memory: 4096
+      qshd:
+        kafka:
+          servers: 172.18.215.231:9092,172.18.215.232:9092,172.18.215.233:9092
       redis:
         database: 0
         host: 172.18.215.218
