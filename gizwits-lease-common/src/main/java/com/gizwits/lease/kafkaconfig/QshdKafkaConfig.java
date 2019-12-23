@@ -3,6 +3,7 @@ package com.gizwits.lease.kafkaconfig;
 import com.qshd.util.kafka.QshdKafkaProducer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
 /**
  * Copyright (C), 2018-2019, 骑士换电
@@ -14,6 +15,7 @@ import org.springframework.context.annotation.Bean;
  * <author>          <time>          <version>          <desc>
  * 作者姓名           修改时间        版本号          描述
  */
+@Configuration
 public class QshdKafkaConfig {
     @Value("${spring.qshd.kafka.servers}")
     private String kafkaServers;
