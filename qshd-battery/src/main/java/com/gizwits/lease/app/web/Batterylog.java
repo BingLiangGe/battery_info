@@ -1,19 +1,13 @@
 package com.gizwits.lease.app.web;
 
 import com.alibaba.fastjson.JSONObject;
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
-import com.baomidou.mybatisplus.mapper.Wrapper;
 import com.gizwits.boot.base.BaseController;
 import com.gizwits.boot.base.ResponseObject;
 import com.gizwits.lease.app.utils.LeaseUtil;
 import com.gizwits.lease.battery_log.dto.BatteryInfodto;
 import com.gizwits.lease.battery_log.dto.BatteryParamsDto;
-import com.gizwits.lease.battery_log.entity.BatteryInfo;
-import com.gizwits.lease.battery_log.service.BatteryDetectService;
 import com.gizwits.lease.battery_log.service.BatteryInfoService;
 import com.gizwits.lease.redis.RedisService;
-
-import com.google.gson.Gson;
 import com.qshd.util.kafka.QshdKafkaProducer;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -21,7 +15,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
 import javax.validation.Valid;
@@ -70,7 +68,7 @@ public class Batterylog extends BaseController {
         infodto.setLogid(logNum);
         try {
             Integer tid = getTid();
-            cabinetBatteryLogProducer.send(JSONObject.toJSONString(infodto));
+//            cabinetBatteryLogProducer.send(JSONObject.toJSONString(infodto));
             batteryInfoService.saveBatteryinfo(tid,infodto);
         } catch (Exception ex) {
             logger.error("插入错误：" + ex.getMessage());
@@ -88,7 +86,7 @@ public class Batterylog extends BaseController {
         try {
             Integer tid = getTid();
             logger.warn("插入告警日志：{}",infodto.getLogid());
-            cabinetBatteryWarningLogProducer.send(JSONObject.toJSONString(infodto));
+//            cabinetBatteryWarningLogProducer.send(JSONObject.toJSONString(infodto));
             batteryInfoService.saveBatteryinfo(tid,infodto);
         } catch (Exception ex) {
             logger.error("插入错误：" + ex.getMessage());
