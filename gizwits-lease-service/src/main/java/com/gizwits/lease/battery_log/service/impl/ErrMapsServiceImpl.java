@@ -2,30 +2,31 @@ package com.gizwits.lease.battery_log.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.mapper.EntityWrapper;
+import com.baomidou.mybatisplus.service.impl.ServiceImpl;
+import com.gizwits.lease.battery_log.dao.ErrMapsDao;
 import com.gizwits.lease.battery_log.dto.BatteryInfoMsgdto;
 import com.gizwits.lease.battery_log.dto.BatteryInfodto;
 import com.gizwits.lease.battery_log.dto.BatteryParamsDto;
 import com.gizwits.lease.battery_log.dto.Errordto;
 import com.gizwits.lease.battery_log.entity.BatteryInfo;
 import com.gizwits.lease.battery_log.entity.ErrMaps;
-import com.gizwits.lease.battery_log.dao.ErrMapsDao;
 import com.gizwits.lease.battery_log.entity.WarningEarlyConfig;
 import com.gizwits.lease.battery_log.service.BatteryDetectService;
 import com.gizwits.lease.battery_log.service.ErrMapsService;
-import com.baomidou.mybatisplus.service.impl.ServiceImpl;
 import com.gizwits.lease.redis.RedisService;
 import com.gizwits.lease.util.CommonUtil;
 import com.gizwits.lease.util.HttpUtils;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.qshd.util.kafka.QshdKafkaProducer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.lang.reflect.*;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Type;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -48,9 +49,9 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
     @Autowired
     private RedisService redisService;
 
-    @Autowired
-    @Qualifier("cabinetBatteryWarningLogProducer")
-    private QshdKafkaProducer cabinetBatteryWarningLogProducer;
+//    @Autowired
+//    @Qualifier("cabinetBatteryWarningLogProducer")
+//    private QshdKafkaProducer cabinetBatteryWarningLogProducer;
 
     private static Gson gson = new Gson();
     /**
@@ -151,7 +152,7 @@ public class ErrMapsServiceImpl extends ServiceImpl<ErrMapsDao, ErrMaps> impleme
         String msg = JSONObject.toJSONString(batteryInfoMsgdto);
         try {
             HttpUtils.sendPushMes(url, msg);
-            cabinetBatteryWarningLogProducer.send(JSONObject.toJSONString(batteryInfoMsgdto));
+//            cabinetBatteryWarningLogProducer.send(JSONObject.toJSONString(batteryInfoMsgdto));
         } catch (Exception ex) {
             log.error("HTTP发送警告错误：" + ex.getMessage());
         }
