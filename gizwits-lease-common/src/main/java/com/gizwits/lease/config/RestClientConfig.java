@@ -34,6 +34,8 @@ import java.security.cert.X509Certificate;
  * @Author: Micheal.chen
  * @CreateTime: 2019-01-18 15:49
  * @Description: ${Description}
+ *
+ * 系统一启动就注入
  */
 @Configuration
 public class RestClientConfig {

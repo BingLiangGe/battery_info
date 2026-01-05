@@ -55,7 +55,7 @@ spring:
     database: 0
     host: 172.18.215.218
     port: 6379
-    password: yXpswO7SjEVp
+    password: xxxx
     pool:
       max-active: 8     # 连接池最大连接数（使用负值表示没有限制）
       max-idle: 8       # 连接池中的最大空闲连接
@@ -68,7 +68,7 @@ spring:
     driverClassName: com.mysql.jdbc.Driver
     url:  jdbc:mysql://47.106.233.47:3306/qshd_battery?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&autoReconnect=true
     username: battery
-    password: B3#SkV5w7$8J
+    password: xxxx
 #    url:  jdbc:mysql://47.106.233.47:3306/qshd_battery_test?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&autoReconnect=true
 #    username: root
 #    password: JCLJc3$8dI6#tB
@@ -179,7 +179,7 @@ spring:
                 driverClassName: com.mysql.jdbc.Driver
                 url:  jdbc:mysql://47.106.233.47:3306/qshd_battery?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&autoReconnect=true
                 username: root
-                password: JCLJc3$8dI6#tB
+                password: xxxxx
                 sql-script-encoding: utf-8  #指定SQL scripts编码
                 initialize: true  #是不是要初始化这些数据库文件
                 continueOnError: false #有了错误是否继续运行
